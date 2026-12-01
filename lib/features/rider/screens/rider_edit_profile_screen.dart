@@ -36,7 +36,7 @@ class _RiderEditProfileScreenState extends State<RiderEditProfileScreen> {
   String? _avatarUrl;
   File? _localAvatar;
   int _notificationRadius = 100;
-  bool _notifyPublicRoutes = true;
+  bool _notifyPublicRoutes = false;
 
   List<Map<String, dynamic>> _locationSuggestions = [];
   bool _loadingLocation = false;
@@ -69,7 +69,8 @@ class _RiderEditProfileScreenState extends State<RiderEditProfileScreen> {
     _gender             = widget.profile['gender'];
     _avatarUrl          = widget.profile['avatar_url'];
     _notificationRadius = (widget.profile['notification_radius_km'] as num?)?.toInt() ?? 100;
-    _notifyPublicRoutes  = widget.profile['notify_public_routes'] != false;
+    // El servidor manda 0/1 (o true/false): `!= false` leía el 0 como «activado» y guardar el perfil encendía los avisos sin pedirlo.
+    _notifyPublicRoutes  = widget.profile['notify_public_routes'] == true || widget.profile['notify_public_routes'] == 1;
     // Si ya tiene ubicación guardada se considera validada
     _locationValidated  = (widget.profile['province'] ?? '').isNotEmpty;
   }
@@ -141,6 +142,14 @@ class _RiderEditProfileScreenState extends State<RiderEditProfileScreen> {
       }
     }
     if (mounted) setState(() => _detectingLocation = false);
+  }
+
+  /// Un fallo del formulario se ve desde donde esté el motero: el recuadro rojo está al FINAL del formulario, fuera
+  /// de la vista (visto el 01-12-2026: pulsar Guardar sin nombre no enseñaba nada). Así que además sale una barra.
+  void _fail(String msg) {
+    setState(() => _error = msg);
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(msg), backgroundColor: AppColors.error));
   }
 
   /// Número de la última búsqueda: una respuesta vieja que llega tarde no pisa a la nueva.
@@ -246,19 +255,19 @@ class _RiderEditProfileScreenState extends State<RiderEditProfileScreen> {
 
   Future<void> _save() async {
     if (_firstNameController.text.trim().isEmpty) {
-      setState(() => _error = 'profile.err_first_name'.tr());
+      _fail('profile.err_first_name'.tr());
       return;
     }
     if (_lastNameController.text.trim().isEmpty) {
-      setState(() => _error = 'profile.err_last_name'.tr());
+      _fail('profile.err_last_name'.tr());
       return;
     }
     if (_provinceController.text.trim().isEmpty) {
-      setState(() => _error = 'profile.err_location'.tr());
+      _fail('profile.err_location'.tr());
       return;
     }
     if (_provinceController.text.trim().isNotEmpty && !_locationValidated) {
-      setState(() => _error = 'profile.err_location_pick'.tr());
+      _fail('profile.err_location_pick'.tr());
       return;
     }
     setState(() { _loading = true; _error = null; });
@@ -277,7 +286,7 @@ class _RiderEditProfileScreenState extends State<RiderEditProfileScreen> {
     if (!mounted) return;
     setState(() => _loading = false);
     if (result['error'] != null) {
-      setState(() => _error = result['error']);
+      _fail(result['error']);
       return;
     }
     await AuthStorage.saveLanguage(_language);
@@ -531,7 +540,7 @@ class _RiderEditProfileScreenState extends State<RiderEditProfileScreen> {
             const SizedBox(height: 8),
             Row(children: [
               _GenderChip(
-                label: 'Motero',
+                label: 'profile.gender_male'.tr(),
                 emoji: '🔵',
                 icon: Icons.two_wheeler,
                 selected: _gender == 'motero',
@@ -540,7 +549,7 @@ class _RiderEditProfileScreenState extends State<RiderEditProfileScreen> {
               ),
               const SizedBox(width: 12),
               _GenderChip(
-                label: 'Motera',
+                label: 'profile.gender_female'.tr(),
                 emoji: '🟠',
                 icon: Icons.two_wheeler,
                 selected: _gender == 'motera',

@@ -132,7 +132,9 @@
         "err_first_name": "Il nome è obbligatorio.",
         "err_last_name": "Il cognome è obbligatorio.",
         "err_location": "La posizione è obbligatoria.",
-        "err_location_pick": "Scegli una posizione dall’elenco dei suggerimenti."
+        "err_location_pick": "Scegli una posizione dall’elenco dei suggerimenti.",
+        "gender_male": "Motociclista (uomo)",
+        "gender_female": "Motociclista (donna)"
     },
     "motos": {
         "title": "Le Mie Moto",
@@ -683,7 +685,10 @@
         "delete_route": "Elimina percorso",
         "delete_title": "Eliminare questo percorso?",
         "delete_body": "Viene rimosso dai tuoi percorsi e non si può annullare. Il percorso IA usato non viene restituito.",
-        "delete_confirm": "Elimina"
+        "delete_confirm": "Elimina",
+        "you": "Tu",
+        "joined_badge": "Iscritto",
+        "pending_badge": "In attesa"
     },
     "refine": {
         "title": "Rifinire il percorso",

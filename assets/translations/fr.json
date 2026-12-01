@@ -132,7 +132,9 @@
         "err_first_name": "Le prénom est obligatoire.",
         "err_last_name": "Le nom est obligatoire.",
         "err_location": "La localisation est obligatoire.",
-        "err_location_pick": "Choisissez un lieu dans la liste de suggestions."
+        "err_location_pick": "Choisissez un lieu dans la liste de suggestions.",
+        "gender_male": "Motard",
+        "gender_female": "Motarde"
     },
     "motos": {
         "title": "Mes Motos",
@@ -683,7 +685,10 @@
         "delete_route": "Supprimer l’itinéraire",
         "delete_title": "Supprimer cet itinéraire ?",
         "delete_body": "Elle sera supprimée de vos itinéraires, sans retour possible. L’itinéraire IA utilisé n’est pas restitué.",
-        "delete_confirm": "Supprimer"
+        "delete_confirm": "Supprimer",
+        "you": "Toi",
+        "joined_badge": "Inscrit",
+        "pending_badge": "En attente"
     },
     "refine": {
         "title": "Affiner l'itinéraire",

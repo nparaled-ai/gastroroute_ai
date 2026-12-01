@@ -1777,7 +1777,7 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
                 color: AppColors.orange.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Text('Tú',
+              child: Text('route_detail.you'.tr(),
                   style: TextStyle(
                       color: AppColors.orange,
                       fontSize: 11,
@@ -1878,8 +1878,8 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
               ),
               Text(
                 w['humidity'] != null
-                    ? 'Viento ${w['wind_speed']} m/s · Humedad ${w['humidity']}%'
-                    : 'Viento ${w['wind_speed']} m/s',
+                    ? 'route_result.wind_humidity'.tr(namedArgs: {'wind': dec1(context, w['wind_speed']), 'hum': '${w['humidity']}'})
+                    : 'route_result.wind_only'.tr(namedArgs: {'wind': dec1(context, w['wind_speed'])}),
                 style: const TextStyle(color: AppColors.grey, fontSize: 11),
               ),
             ]),
@@ -2108,7 +2108,7 @@ class _ParticipantRow extends StatelessWidget {
     switch (status) {
       case 'confirmed':
         badgeColor = Colors.green;
-        badgeText = '✅ Apuntado';
+        badgeText = '✅ ${'route_detail.joined_badge'.tr()}';
         break;
       case 'declined':
         badgeColor = AppColors.error;
@@ -2116,7 +2116,7 @@ class _ParticipantRow extends StatelessWidget {
         break;
       default:
         badgeColor = AppColors.gold;
-        badgeText = '⏳ Pendiente';
+        badgeText = '⏳ ${'route_detail.pending_badge'.tr()}';
     }
 
     return Container(

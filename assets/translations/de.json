@@ -132,7 +132,9 @@
         "err_first_name": "Der Vorname ist erforderlich.",
         "err_last_name": "Der Nachname ist erforderlich.",
         "err_location": "Der Standort ist erforderlich.",
-        "err_location_pick": "Wähle einen Ort aus der Vorschlagsliste."
+        "err_location_pick": "Wähle einen Ort aus der Vorschlagsliste.",
+        "gender_male": "Biker",
+        "gender_female": "Bikerin"
     },
     "motos": {
         "title": "Meine Motorräder",
@@ -530,7 +532,7 @@
         "km_real": "gefahrene Kilometer",
         "time": "Zeit",
         "moving_time": "In Bewegung",
-        "avg_speed": "Durchschnittsgeschwindigkeit",
+        "avg_speed": "Ø Tempo",
         "route_map": "Deine Fahrt",
         "map_unavailable": "Die Karte konnte nicht geladen werden",
         "visited_pois": "Besuchte Orte",
@@ -683,7 +685,10 @@
         "delete_route": "Route löschen",
         "delete_title": "Diese Route löschen?",
         "delete_body": "Sie wird aus deinen Routen entfernt und kann nicht wiederhergestellt werden. Die verbrauchte KI-Route bekommst du nicht zurück.",
-        "delete_confirm": "Löschen"
+        "delete_confirm": "Löschen",
+        "you": "Du",
+        "joined_badge": "Dabei",
+        "pending_badge": "Ausstehend"
     },
     "refine": {
         "title": "Route verfeinern",

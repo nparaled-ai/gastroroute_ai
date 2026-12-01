@@ -238,12 +238,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           onPressed: () => context.pop(),
         ),
         actions: [
-          // Con texto: un icono suelto de papelera no decía qué iba a borrar. Pide confirmación (_deleteAll).
+          // Un icono con aviso al mantener pulsado; el botón con TEXTO va sobre la lista (en alemán el texto en la
+          // barra se comía el título: «Benachrichtigu…»). Pide confirmación (_deleteAll).
           if (_notifications.isNotEmpty)
-            TextButton.icon(
-              icon: const Icon(Icons.delete_sweep_outlined, color: AppColors.grey, size: 20),
-              label: Text('notifications.delete_all'.tr(),
-                  style: const TextStyle(color: AppColors.grey, fontSize: 13)),
+            IconButton(
+              icon: const Icon(Icons.delete_sweep_outlined, color: AppColors.grey),
+              tooltip: 'notifications.delete_all'.tr(),
               onPressed: _deleteAll,
             ),
         ],
@@ -262,7 +262,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ],
                   ),
                 )
-              : ListView.separated(
+              : Column(children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.delete_sweep_outlined, color: AppColors.grey, size: 18),
+                    label: Text('notifications.delete_all'.tr(),
+                        style: const TextStyle(color: AppColors.grey, fontSize: 13)),
+                    onPressed: _deleteAll,
+                  ),
+                ),
+                Expanded(child: ListView.separated(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   itemCount: _notifications.length,
                   separatorBuilder: (_, _) =>
@@ -356,7 +366,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ),
                     );
                   },
-                ),
+                )),
+              ]),
     );
   }
 }

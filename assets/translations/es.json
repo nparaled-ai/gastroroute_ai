@@ -132,7 +132,9 @@
         "err_first_name": "El nombre es obligatorio.",
         "err_last_name": "Los apellidos son obligatorios.",
         "err_location": "La ubicación es obligatoria.",
-        "err_location_pick": "Selecciona una ubicación de la lista de sugerencias."
+        "err_location_pick": "Selecciona una ubicación de la lista de sugerencias.",
+        "gender_male": "Motero",
+        "gender_female": "Motera"
     },
     "motos": {
         "title": "Mis Motos",
@@ -683,7 +685,10 @@
         "delete_route": "Eliminar ruta",
         "delete_title": "¿Eliminar esta ruta?",
         "delete_body": "Se borra de tus rutas y no se puede deshacer. Tampoco recuperas la ruta de IA que gastaste.",
-        "delete_confirm": "Eliminar"
+        "delete_confirm": "Eliminar",
+        "you": "Tú",
+        "joined_badge": "Apuntado",
+        "pending_badge": "Pendiente"
     },
     "refine": {
         "title": "Afinar la ruta",

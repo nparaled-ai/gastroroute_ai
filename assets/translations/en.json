@@ -132,7 +132,9 @@
         "err_first_name": "First name is required.",
         "err_last_name": "Last name is required.",
         "err_location": "Location is required.",
-        "err_location_pick": "Pick a location from the suggestions list."
+        "err_location_pick": "Pick a location from the suggestions list.",
+        "gender_male": "Rider (male)",
+        "gender_female": "Rider (female)"
     },
     "motos": {
         "title": "My Bikes",
@@ -683,7 +685,10 @@
         "delete_route": "Delete route",
         "delete_title": "Delete this route?",
         "delete_body": "It is removed from your routes and cannot be undone. The AI route you used is not given back either.",
-        "delete_confirm": "Delete"
+        "delete_confirm": "Delete",
+        "you": "You",
+        "joined_badge": "Joined",
+        "pending_badge": "Pending"
     },
     "refine": {
         "title": "Fine-tune the route",

@@ -132,7 +132,9 @@
         "err_first_name": "O nome é obrigatório.",
         "err_last_name": "Os apelidos são obrigatórios.",
         "err_location": "A localização é obrigatória.",
-        "err_location_pick": "Escolhe uma localização na lista de sugestões."
+        "err_location_pick": "Escolhe uma localização na lista de sugestões.",
+        "gender_male": "Motociclista (homem)",
+        "gender_female": "Motociclista (mulher)"
     },
     "motos": {
         "title": "As Minhas Motas",
@@ -683,7 +685,10 @@
         "delete_route": "Eliminar rota",
         "delete_title": "Eliminar esta rota?",
         "delete_body": "É removida das tuas rotas e não se pode desfazer. A rota de IA gasta também não é devolvida.",
-        "delete_confirm": "Eliminar"
+        "delete_confirm": "Eliminar",
+        "you": "Tu",
+        "joined_badge": "Inscrito",
+        "pending_badge": "Pendente"
     },
     "refine": {
         "title": "Afinar a rota",
