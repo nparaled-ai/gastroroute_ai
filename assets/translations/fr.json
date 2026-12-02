@@ -794,6 +794,7 @@
         "mock_more": "Plus"
     },
     "poi_picker": {
+        "no_asphalt": "Pas de bitume jusqu'ici : piste ou à pied",
         "title": "Points d'intérêt",
         "choose": "Choisir des points d'intérêt",
         "chosen": {

@@ -600,6 +600,7 @@ class _RouteGeneratorScreenState extends State<RouteGeneratorScreen> {
           initialCategory: _poiCategory,
           initialQuery: _poiQuery,
           initialRadiusKm: _poiRadiusKm,
+          motoId: _selectedMotoId,
         ),
       ),
     );

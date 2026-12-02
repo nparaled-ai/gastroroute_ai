@@ -794,6 +794,7 @@
         "mock_more": "Mehr"
     },
     "poi_picker": {
+        "no_asphalt": "Kein Asphalt bis hierher: Schotterweg oder zu Fuß",
         "title": "Sehenswürdigkeiten",
         "choose": "Sehenswürdigkeiten auswählen",
         "chosen": {

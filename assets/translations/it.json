@@ -794,6 +794,7 @@
         "mock_more": "Altro"
     },
     "poi_picker": {
+        "no_asphalt": "Niente asfalto fin qui: sterrato o a piedi",
         "title": "Punti di interesse",
         "choose": "Scegli punti di interesse",
         "chosen": {

@@ -794,6 +794,7 @@
         "mock_more": "Mais"
     },
     "poi_picker": {
+        "no_asphalt": "Sem asfalto até aqui: terra batida ou a pé",
         "title": "Pontos de interesse",
         "choose": "Escolher pontos de interesse",
         "chosen": {

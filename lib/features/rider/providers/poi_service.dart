@@ -25,6 +25,7 @@ class PoiService {
     String? category,
     String? query,
     String? zoneHint,
+    int? motoId,
   }) async {
     try {
       final response = await ApiClient.dio.get(
@@ -34,6 +35,7 @@ class PoiService {
           if (destination != null && destination.isNotEmpty)
             'destination': destination,
           'km': ?km,
+          'moto_id': ?motoId,
           'circular': circular ? 1 : 0,
           'radius_km': ?radiusKm,
           'category': ?category,

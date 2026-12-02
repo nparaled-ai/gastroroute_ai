@@ -794,6 +794,7 @@
         "mock_more": "Más"
     },
     "poi_picker": {
+        "no_asphalt": "Sin asfalto hasta aquí: se llega por pista o a pie",
         "title": "Puntos de interés",
         "choose": "Elegir puntos de interés",
         "chosen": {

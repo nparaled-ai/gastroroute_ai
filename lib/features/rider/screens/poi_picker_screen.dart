@@ -63,7 +63,11 @@ class PoiPickerScreen extends StatefulWidget {
     this.initialQuery,
     this.initialRadiusKm,
     this.zoneHint,
+    this.motoId,
   });
+
+  /// La moto con la que se va: decide si se avisa de que a un punto no llega el asfalto.
+  final int? motoId;
 
   @override
   State<PoiPickerScreen> createState() => _PoiPickerScreenState();
@@ -136,6 +140,7 @@ class _PoiPickerScreenState extends State<PoiPickerScreen> {
       category: _category,
       query: _searchController.text.trim(),
       zoneHint: widget.zoneHint,
+      motoId: widget.motoId,
     );
 
     if (!mounted) return;
@@ -635,6 +640,12 @@ class _PoiPickerScreenState extends State<PoiPickerScreen> {
                     ),
                   ),
                 ]),
+                if (poi['no_asphalt'] == true) ...[
+                  const SizedBox(height: 4),
+                  Text('poi_picker.no_asphalt'.tr(),
+                      style: const TextStyle(
+                          color: AppColors.orange, fontSize: 12, height: 1.3)),
+                ],
                 if (description != null && '$description'.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text('$description',

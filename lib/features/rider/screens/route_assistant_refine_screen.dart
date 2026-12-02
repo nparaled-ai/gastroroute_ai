@@ -215,6 +215,7 @@ class _RouteAssistantRefineScreenState
     final result = await Navigator.of(context).push<Map<String, dynamic>>(
       MaterialPageRoute(
         builder: (_) => PoiPickerScreen(
+          motoId: _fields['moto_id'] as int?,
           origin: origin,
           destination: _circular ? null : '${_fields['destination'] ?? ''}',
           // Solo se pasan los km si eligió ese modo: así el servidor acota el

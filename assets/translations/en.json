@@ -794,6 +794,7 @@
         "mock_more": "More"
     },
     "poi_picker": {
+        "no_asphalt": "No tarmac to this spot: dirt track or on foot",
         "title": "Points of interest",
         "choose": "Choose points of interest",
         "chosen": {
