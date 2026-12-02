@@ -59,6 +59,7 @@
         "welcome_female": "Welcome, rider!",
         "subtitle": "Your adventure starts here",
         "departing_today": "You're riding today at {time}",
+        "departing_far": "Your route starts at {time}, {km} km from you",
         "create_route": "Create route",
         "create_route_desc": "Generate with AI, Google Maps or GPX",
         "my_routes": "My Routes",

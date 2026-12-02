@@ -59,6 +59,7 @@
         "welcome_female": "Benvenuta, motociclista!",
         "subtitle": "La tua avventura inizia qui",
         "departing_today": "Oggi parti alle {time}",
+        "departing_far": "Il tuo percorso parte alle {time}, a {km} km da te",
         "create_route": "Crea percorso",
         "create_route_desc": "Genera con l'IA, Google Maps o GPX",
         "my_routes": "I Miei Percorsi",

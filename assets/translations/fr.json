@@ -59,6 +59,7 @@
         "welcome_female": "Bienvenue, motarde!",
         "subtitle": "Votre aventure commence ici",
         "departing_today": "Vous partez aujourd'hui à {time}",
+        "departing_far": "Votre route part à {time}, à {km} km de vous",
         "create_route": "Créer un itinéraire",
         "create_route_desc": "Générez avec l'IA, Google Maps ou GPX",
         "my_routes": "Mes Itinéraires",

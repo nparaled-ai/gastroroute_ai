@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,6 +47,10 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
   static const double _nearOriginM = 1000;
   String? _gender;
 
+  /// Metros hasta la salida cuando la tarjeta es de «estás lejos»; null = ya estás allí.
+  double? _departingMetres;
+  AppLifecycleListener? _lifecycle;
+
   @override
   void initState() {
     super.initState();
@@ -54,6 +59,9 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
     _recoverTracking();
     _openRouteFromPush();
     _checkDeparture();
+    // Al volver a la app (por ejemplo desde Maps) se vuelve a medir: la tarjeta
+    // pasa de «a 12 km» a «empezar» sin tener que cerrar nada.
+    _lifecycle = AppLifecycleListener(onResume: _checkDeparture);
 
     // La tarjeta desaparece en cuanto arranca una grabación, venga de donde
     // venga: de la propia tarjeta, del detalle de la ruta o de recuperar una
@@ -77,14 +85,16 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
   @override
   void dispose() {
     _trackingSub?.cancel();
+    _lifecycle?.dispose();
     super.dispose();
   }
 
   /// Busca una ruta que salga ahora desde donde estás, para ofrecerla arriba.
   ///
-  /// Mismas condiciones que el diálogo del detalle: dentro de la ventana de
-  /// salida, a menos de 1 km del origen y con el permiso de ubicación ya
-  /// concedido. Aquí NO se pide el permiso: si no lo hay, no se ofrece nada.
+  /// Dentro de la ventana de salida y con el permiso de ubicación ya concedido
+  /// (aquí NO se pide). A menos de 1 km del origen ofrece empezar; si estás más
+  /// lejos, dice a cuánto y ofrece cómo llegar. Las del catálogo no tienen la
+  /// versión lejana: ya llevan su tramo de acercamiento.
   ///
   /// Se hace también desde Inicio porque si el motero abre la app y se queda
   /// aquí, antes no se enteraba de nada y tenía que ir a buscar la ruta.
@@ -102,7 +112,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
 
     final result = await RouteService.getMyRoutes();
     final upcoming = result['upcoming'] as List? ?? [];
-    if (upcoming.isEmpty || !mounted) return;
+    if (!mounted) return;
 
     final now = DateTime.now();
 
@@ -117,7 +127,10 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
         })
         .toList();
 
-    if (candidates.isEmpty) return;
+    if (candidates.isEmpty) {
+      if (_departingRoute != null) setState(() => _departingRoute = null);
+      return;
+    }
 
     Position position;
     try {
@@ -130,6 +143,10 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
 
     if (!mounted) return;
 
+    Map<String, dynamic>? near;
+    Map<String, dynamic>? far;
+    double? farMetres;
+
     for (final route in candidates) {
       final lat = _coord(route['origin_lat']);
       final lng = _coord(route['origin_lng']);
@@ -140,17 +157,43 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
       );
 
       if (metres <= _nearOriginM) {
-        // Se vuelve a mirar AQUÍ, no solo al entrar: entre medias hay tres
-        // esperas (permiso, rutas, GPS: hasta 8 s) y _recoverTracking() corre
-        // en paralelo. La comprobación de arriba se hacía cuando el servidor
-        // aún no había contestado, así que la tarjeta aparecía invitando a
-        // empezar una ruta que ya se estaba grabando.
-        if (RouteTrackingManager.instance.isTracking) return;
+        near = route;
+        break;
+      }
 
-        setState(() => _departingRoute = route);
-        return;
+      final fromCatalog = route['source_type'] == 'catalog' || route['catalog_route_id'] != null;
+      if (!fromCatalog && (farMetres == null || metres < farMetres)) {
+        far = route;
+        farMetres = metres;
       }
     }
+
+    // Se vuelve a mirar AQUÍ, no solo al entrar: entre medias hay tres esperas
+    // (permiso, rutas, GPS: hasta 8 s) y _recoverTracking() corre en paralelo.
+    if (!mounted || RouteTrackingManager.instance.isTracking) return;
+
+    setState(() {
+      _departingRoute = near ?? far;
+      _departingMetres = near == null ? farMetres : null;
+    });
+  }
+
+  /// Google Maps desde donde estás hasta la salida (sin `origin`: usa tu posición).
+  Future<void> _openGetToStart(Map<String, dynamic> route) async {
+    final uri = Uri.https('www.google.com', '/maps/dir/', {
+      'api': '1',
+      'destination': '${_coord(route['origin_lat'])},${_coord(route['origin_lng'])}',
+      'travelmode': 'driving',
+    });
+    if (!await canLaunchUrl(uri)) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('route_detail.maps_unavailable'.tr()),
+        backgroundColor: AppColors.error,
+      ));
+      return;
+    }
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   /// Combina `departure_date` y `departure_time`, que llegan como texto.
@@ -413,8 +456,8 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
             Text('home.subtitle'.tr(),
                 style: const TextStyle(color: AppColors.grey, fontSize: 14)),
 
-            // Tarjeta de salida: solo aparece si hoy sales de ruta y estás en
-            // el punto de salida. Ver _checkDeparture.
+            // Tarjeta de salida: si hoy sales de ruta, estés en la salida o
+            // lejos de ella. Ver _checkDeparture.
             // La condición de grabando se repite aquí, aunque _checkDeparture
             // ya la mire: es el último filtro antes de pintar, y es el único
             // que no depende de en qué orden hayan terminado las esperas.
@@ -424,9 +467,11 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
               _DepartureCard(
                 title: '${_departingRoute!['title'] ?? ''}',
                 time: '${_departingRoute!['departure_time'] ?? ''}',
-                onStart: () => context.push(
+                metres: _departingMetres,
+                onOpen: () => context.push(
                   '/rider/routes/${_departingRoute!['id']}',
                 ),
+                onGetToStart: () => _openGetToStart(_departingRoute!),
               ),
             ],
 
@@ -521,16 +566,25 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
 class _DepartureCard extends StatelessWidget {
   final String title;
   final String time;
-  final VoidCallback onStart;
+  final double? metres;
+  final VoidCallback onOpen;
+  final VoidCallback onGetToStart;
 
   const _DepartureCard({
     required this.title,
     required this.time,
-    required this.onStart,
+    required this.metres,
+    required this.onOpen,
+    required this.onGetToStart,
   });
 
   @override
   Widget build(BuildContext context) {
+    final far = metres != null;
+    final km = far
+        ? NumberFormat(metres! < 10000 ? '0.#' : '0', context.locale.languageCode)
+            .format(metres! / 1000)
+        : '';
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -547,7 +601,9 @@ class _DepartureCard extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'home.departing_today'.tr(namedArgs: {'time': time}),
+                far
+                    ? 'home.departing_far'.tr(namedArgs: {'time': time, 'km': km})
+                    : 'home.departing_today'.tr(namedArgs: {'time': time}),
                 style: const TextStyle(
                     color: AppColors.orange,
                     fontWeight: FontWeight.w700,
@@ -556,20 +612,25 @@ class _DepartureCard extends StatelessWidget {
             ),
           ]),
           const SizedBox(height: 6),
-          Text(title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.white, fontSize: 15)),
+          // El nombre abre la ruta: lejos, el botón lleva a Maps.
+          InkWell(
+            onTap: onOpen,
+            child: Text(title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: AppColors.white, fontSize: 15)),
+          ),
           const SizedBox(height: 12),
           ElevatedButton(
-            onPressed: onStart,
+            onPressed: far ? onGetToStart : onOpen,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.orange,
               minimumSize: const Size(double.infinity, 44),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10)),
             ),
-            child: Text('tracking.start_now'.tr(),
+            child: Text(far ? 'route_detail.get_to_start'.tr() : 'tracking.start_now'.tr(),
+                textAlign: TextAlign.center,
                 style: const TextStyle(
                     color: Colors.white, fontWeight: FontWeight.w700)),
           ),
