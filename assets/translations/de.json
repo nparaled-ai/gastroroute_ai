@@ -333,7 +333,10 @@
         "refuel_km": "⛽ Tanken bei {km} km",
         "refuel_km_n": "⛽ Tanken bei {km} km ({n}/{total})",
         "from_catalog": "Motorradrouten · {source}",
-        "wind_only": "Wind {wind} m/s"
+        "wind_only": "Wind {wind} m/s",
+        "meal_several": "In {town} gibt es mehrere Einkehrmöglichkeiten: Such dir eine aus.",
+        "meal_see_maps": "Lokale in Google Maps ansehen",
+        "meal_search": "Bars und Restaurants"
     },
     "verify_email": {
         "title": "E-Mail bestätigen!",

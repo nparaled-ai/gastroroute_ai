@@ -333,7 +333,10 @@
         "refuel_km": "⛽ Abastecer aos {km} km",
         "refuel_km_n": "⛽ Abastecer aos {km} km ({n}/{total})",
         "from_catalog": "Rotas de moto · {source}",
-        "wind_only": "Vento {wind} m/s"
+        "wind_only": "Vento {wind} m/s",
+        "meal_several": "Em {town} há vários sítios onde parar: escolhe o que quiseres.",
+        "meal_see_maps": "Ver sítios no Google Maps",
+        "meal_search": "bares e restaurantes"
     },
     "verify_email": {
         "title": "Verifique o seu email!",

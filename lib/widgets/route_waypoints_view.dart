@@ -1,3 +1,4 @@
+import 'package:url_launcher/url_launcher.dart';
 import 'package:gastroroute_ai/core/labels.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -119,6 +120,26 @@ class RouteWaypointsView extends StatelessWidget {
   Map<String, dynamic>? get _lunchStop  => showLunch  ? route['lunch_stop']  : null;
   Map<String, dynamic>? get _dinnerStop => showDinner ? route['dinner_stop'] : null;
 
+  Widget _lunchRow(int? number) => _MealStopRow(
+        number: number,
+        icon: Icons.restaurant_outlined, color: AppColors.orange,
+        location: _lunchStop!['location'] ?? '',
+        eatery: _lunchStop!['eatery'] is Map ? Map<String, dynamic>.from(_lunchStop!['eatery']) : null,
+        suggestion: _lunchStop!['suggestion'] ?? '',
+        time: _lunchStop!['estimated_time'],
+        label: 'route_result.lunch_stop'.tr(),
+      );
+
+  Widget _dinnerRow(int? number) => _MealStopRow(
+        number: number,
+        icon: Icons.dinner_dining, color: AppColors.cyan,
+        location: _dinnerStop!['location'] ?? '',
+        eatery: _dinnerStop!['eatery'] is Map ? Map<String, dynamic>.from(_dinnerStop!['eatery']) : null,
+        suggestion: _dinnerStop!['suggestion'] ?? '',
+        time: _dinnerStop!['estimated_time'],
+        label: 'route_result.dinner_stop'.tr(),
+      );
+
   @override
   Widget build(BuildContext context) {
     final fuelStops = List<num>.from(aiSummary?['fuel_stops'] ?? []);
@@ -140,6 +161,9 @@ class RouteWaypointsView extends StatelessWidget {
     final insertedFuelStops = <int>{};
     bool lunchInserted  = false;
     bool dinnerInserted = false;
+    // Si la parada tiene su punto en la lista, va en su sitio y con su número (antes se saltaba del 3 al 5).
+    final lunchHasWp  = _waypoints.any((w) => w['type'] == 'almuerzo');
+    final dinnerHasWp = _waypoints.any((w) => w['type'] == 'comida');
 
     final List<Widget> items = [];
 
@@ -156,6 +180,17 @@ class RouteWaypointsView extends StatelessWidget {
       // Lo que manda es la marca `type` que pone el servidor (idioma aparte): las
       // palabras de abajo son el respaldo de las rutas guardadas antes de ella.
       final tipo = (wp['type'] ?? '').toString();
+
+      if (_dinnerStop != null && !dinnerInserted && tipo == 'comida') {
+        dinnerInserted = true;
+        items.add(_dinnerRow(i));
+        continue;
+      }
+      if (_lunchStop != null && !lunchInserted && tipo == 'almuerzo') {
+        lunchInserted = true;
+        items.add(_lunchRow(i));
+        continue;
+      }
 
       if (_dinnerStop != null && (tipo == 'comida' || wpName.contains('comida') || wpName.contains('comer') ||
           wpName.contains('dinner') || wpNote.contains('parada para comer') ||
@@ -184,36 +219,22 @@ class RouteWaypointsView extends StatelessWidget {
       }
 
       // Insertar almuerzo
-      if (!lunchInserted && _lunchStop != null) {
+      if (!lunchInserted && !lunchHasWp && _lunchStop != null) {
         final insert = wpAbsMins != null && lunchMins != null
             ? wpAbsMins >= lunchMins : pct >= 0.4;
         if (insert) {
           lunchInserted = true;
-          items.add(_MealStopRow(
-            icon: Icons.restaurant_outlined, color: AppColors.orange,
-            location: _lunchStop!['location'] ?? '',
-            eatery: _lunchStop!['eatery'] is Map ? Map<String, dynamic>.from(_lunchStop!['eatery']) : null,
-            suggestion: _lunchStop!['suggestion'] ?? '',
-            time: _lunchStop!['estimated_time'],
-            label: 'route_result.lunch_stop'.tr(),
-          ));
+          items.add(_lunchRow(null));
         }
       }
 
       // Insertar comida
-      if (!dinnerInserted && _dinnerStop != null) {
+      if (!dinnerInserted && !dinnerHasWp && _dinnerStop != null) {
         final insert = wpAbsMins != null && dinnerMins != null
             ? wpAbsMins >= dinnerMins : pct >= 0.65;
         if (insert) {
           dinnerInserted = true;
-          items.add(_MealStopRow(
-            icon: Icons.dinner_dining, color: AppColors.cyan,
-            location: _dinnerStop!['location'] ?? '',
-            eatery: _dinnerStop!['eatery'] is Map ? Map<String, dynamic>.from(_dinnerStop!['eatery']) : null,
-            suggestion: _dinnerStop!['suggestion'] ?? '',
-            time: _dinnerStop!['estimated_time'],
-            label: 'route_result.dinner_stop'.tr(),
-          ));
+          items.add(_dinnerRow(null));
         }
       }
 
@@ -232,21 +253,11 @@ class RouteWaypointsView extends StatelessWidget {
     }
     if (!lunchInserted && _lunchStop != null) {
       final li = items.length - 1;
-      items.insert(li > 0 ? li : 0, _MealStopRow(
-        icon: Icons.restaurant_outlined, color: AppColors.orange,
-        location: _lunchStop!['location'] ?? '', suggestion: _lunchStop!['suggestion'] ?? '',
-        time: _lunchStop!['estimated_time'],
-        label: 'route_result.lunch_stop'.tr(),
-      ));
+      items.insert(li > 0 ? li : 0, _lunchRow(null));
     }
     if (!dinnerInserted && _dinnerStop != null) {
       final li = items.length - 1;
-      items.insert(li > 0 ? li : 0, _MealStopRow(
-        icon: Icons.dinner_dining, color: AppColors.cyan,
-        location: _dinnerStop!['location'] ?? '', suggestion: _dinnerStop!['suggestion'] ?? '',
-        time: _dinnerStop!['estimated_time'],
-        label: 'route_result.dinner_stop'.tr(),
-      ));
+      items.insert(li > 0 ? li : 0, _dinnerRow(null));
     }
 
     return Column(children: items);
@@ -417,9 +428,12 @@ class _MealStopRow extends StatelessWidget {
   /// El bar o restaurante concreto, si lo conocemos (norma 21): es el que se
   /// valora al terminar la ruta, así que hay que poder saber cuál es.
   final Map<String, dynamic>? eatery;
+
+  /// El número que le toca en la lista (el mismo del mapa), si la parada es uno de los puntos.
+  final int? number;
   const _MealStopRow({
     required this.icon, required this.color, required this.location,
-    required this.suggestion, required this.label, this.time, this.eatery,
+    required this.suggestion, required this.label, this.time, this.eatery, this.number,
   });
 
   @override
@@ -434,6 +448,11 @@ class _MealStopRow extends StatelessWidget {
           ),
           child: Center(child: Icon(icon, color: Colors.white, size: 18)),
         ),
+        if (number != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Text('$number', style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13)),
+          ),
         Container(width: 2, height: 50, color: AppColors.greyDark),
       ]),
       const SizedBox(width: 12),
@@ -499,6 +518,7 @@ class _MealStopRow extends StatelessWidget {
                   ),
               ]),
             ],
+            if (eatery == null && location.isNotEmpty) MealSeveralPlaces(town: location, color: color),
             if (suggestion.isNotEmpty) ...[
               const SizedBox(height: 2),
               Text(suggestion, style: const TextStyle(color: AppColors.grey, fontSize: 12)),
@@ -506,6 +526,35 @@ class _MealStopRow extends StatelessWidget {
           ]),
         ),
       )),
+    ]);
+  }
+}
+
+/// Parada de comer sin partner (02-12-2026): no se nombra ningún local; decide el motero, con Google Maps a mano.
+class MealSeveralPlaces extends StatelessWidget {
+  final String town;
+  final Color color;
+  const MealSeveralPlaces({super.key, required this.town, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SizedBox(height: 4),
+      Text('route_result.meal_several'.tr(namedArgs: {'town': town}),
+          style: const TextStyle(color: AppColors.grey, fontSize: 12)),
+      const SizedBox(height: 4),
+      GestureDetector(
+        onTap: () => launchUrl(
+          Uri.https('www.google.com', '/maps/search/', {
+            'api': '1',
+            'query': '${'route_result.meal_search'.tr()} $town',
+          }),
+          mode: LaunchMode.externalApplication,
+        ),
+        child: Text('route_result.meal_see_maps'.tr(),
+            style: TextStyle(
+                color: color, fontSize: 12, fontWeight: FontWeight.w700, decoration: TextDecoration.underline)),
+      ),
     ]);
   }
 }

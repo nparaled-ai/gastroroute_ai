@@ -89,7 +89,14 @@ class _PlaceSheetState extends State<PlaceSheet> {
     }
   }
 
+  /// El estado del GPS se dice DENTRO de la hoja: una barra de aviso salía detrás de ella y del teclado.
+  bool _locating = false;
+  bool _gpsFailed = false;
+
   Future<void> _useMyLocation() async {
+    if (_locating) return;
+    FocusScope.of(context).unfocus();
+    setState(() { _locating = true; _gpsFailed = false; });
     final permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       await Geolocator.requestPermission();
@@ -110,7 +117,11 @@ class _PlaceSheetState extends State<PlaceSheet> {
           });
 
       final data = response.data as List? ?? [];
-      if (!mounted || data.isEmpty) return;
+      if (!mounted) return;
+      if (data.isEmpty) {
+        setState(() { _locating = false; _gpsFailed = true; });
+        return;
+      }
 
       // Las coordenadas viajan con el nombre: son las del GPS, exactas, y si
       // solo se mandara el texto el servidor volvería a geocodificarlo y
@@ -122,10 +133,7 @@ class _PlaceSheetState extends State<PlaceSheet> {
       });
     } catch (_) {
       // Antes callaba: el motero tocaba y no pasaba nada.
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('common.location_failed'.tr())));
-      }
+      if (mounted) setState(() { _locating = false; _gpsFailed = true; });
     }
   }
 
@@ -180,6 +188,22 @@ class _PlaceSheetState extends State<PlaceSheet> {
                   style: const TextStyle(color: AppColors.cyan, fontSize: 14)),
               onTap: _useMyLocation,
             ),
+            if (_locating || _gpsFailed)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Row(children: [
+                  if (_locating)
+                    const SizedBox(width: 14, height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.cyan))
+                  else
+                    const Icon(Icons.error_outline, size: 16, color: AppColors.error),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(_locating ? 'catalog.locating'.tr() : 'common.location_failed'.tr(),
+                        style: TextStyle(color: _locating ? AppColors.grey : AppColors.error, fontSize: 12)),
+                  ),
+                ]),
+              ),
 
             // El tercer camino, y el único que da el punto EXACTO: escribir
             // una dirección deja que la geocodificación decida, y para "la

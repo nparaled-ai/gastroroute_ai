@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../widgets/route_waypoints_view.dart' show MealSeveralPlaces;
 import '../../../core/theme/app_theme.dart';
 import '../providers/catalog_service.dart';
 import '../../../widgets/highways_maps_notice.dart';
@@ -542,11 +543,16 @@ class _CatalogPlanScreenState extends State<CatalogPlanScreen> {
         const Icon(Icons.restaurant_outlined, size: 17, color: AppColors.gold),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
-            '$label · ${meal['estimated_time'] ?? ''} · ${meal['location'] ?? ''}'
-            '${eatery != null ? ' — ${eatery['name']}' : ''}',
-            style: const TextStyle(color: AppColors.white, fontSize: 14, height: 1.35),
-          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+              '$label · ${meal['estimated_time'] ?? ''} · ${meal['location'] ?? ''}'
+              '${eatery != null ? ' — ${eatery['name']}' : ''}',
+              style: const TextStyle(color: AppColors.white, fontSize: 14, height: 1.35),
+            ),
+            // Solo se nombra a un partner; sin él, decide el motero.
+            if (eatery == null && '${meal['location'] ?? ''}'.isNotEmpty)
+              MealSeveralPlaces(town: '${meal['location']}', color: AppColors.gold),
+          ]),
         ),
       ]),
     );

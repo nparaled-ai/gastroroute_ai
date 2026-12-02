@@ -333,7 +333,10 @@
         "refuel_km": "⛽ Refuel at {km} km",
         "refuel_km_n": "⛽ Refuel at {km} km ({n}/{total})",
         "from_catalog": "Motorcycle routes · {source}",
-        "wind_only": "Wind {wind} m/s"
+        "wind_only": "Wind {wind} m/s",
+        "meal_several": "There are several places to stop in {town}: pick whichever you like.",
+        "meal_see_maps": "See places on Google Maps",
+        "meal_search": "bars and restaurants"
     },
     "verify_email": {
         "title": "Verify your email!",

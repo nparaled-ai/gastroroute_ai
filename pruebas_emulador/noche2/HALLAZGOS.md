@@ -1,0 +1,34 @@
+# Hallazgos prueba completa 01-12-2026 (noche)
+
+## Avance
+- [OK] Servidor, planificador y emulador levantados (IP 192.168.1.17). Registro y login en inglés por pantalla: aviso sin marcar condiciones OK; cuenta nueva guarda idioma «en»; la pantalla de verificación sale.
+- [nota] Teclear a ratos con adb duplica un carácter (13 puntos en la contraseña): fallo de la herramienta de prueba, no de la app. Con el ojo se comprueba lo escrito.
+- [media/baja] La pantalla «Verify your email» dice «verification link» y el correo trae ENLACE: coherente (sí es enlace en el registro; el código es solo para recuperar contraseña).
+- [media] Editar perfil: pulsar Guardar con el nombre vacío no enseña nada en pantalla; el aviso «First name is required.» sale AL FINAL del formulario, fuera de la vista. Hay que llevar el aviso arriba o hacer scroll hasta él.
+- [baja] Editar perfil en inglés: «Motero / Motera» sin traducir (selector de género).
+- [ALTA, ARREGLADO] «Public routes nearby» salía activado con el valor 0 de la base, y guardar el perfil lo ENCENDÍA (`!= false` con un 0). Arreglado en rider_edit_profile_screen.
+- [media, ARREGLADO] Moto: marca/alias/modelo aceptaban HTML («<b>H</b>»); ahora 422 como el resto de textos libres.
+- [baja] Hoja «Starting point» → «Use my location» con el GPS del emulador sin fijar: pulsar no da ninguna respuesta visible en 20 s (la barra de error, si sale, queda tapada por la hoja o el teclado). Comprobar el aviso de fallo dentro de la hoja.
+- [OK] Buscador «Zaragoza»: primer resultado «Zaragoza, Aragon, Spain» (en inglés, con el idioma de la app).
+- [OK] Ruta con IA en inglés de punta a punta: frase → resumen (fecha «Sun 6 Dec 2026») → paso 2 → 3 propuestas con sitios de la tabla → ruta de 176 km (pedido 200), «9 routes remaining» (10 de estreno − 1).
+- [baja] Detalle de la ruta generada: la numeración salta 1, 2, 3, [parada de media mañana], 5: la parada se come el número 4 sin decirlo.
+- [info] La parada de media mañana nombra «Bar El Rincón · 0 reviews» (local no partner): sigue el pendiente 3.1.
+- [media, ARREGLADO] 31 rutas con {id} (rutas, motos, amigos, avisos, moderación, catálogo) daban 500 con un id que no es número; ahora 404 (whereNumber), como ya estaban las rodadas.
+- [OK] Amigos: solicitud por pantalla → botón «Sent»; la receptora (alemán) recibe aviso en alemán con «du»; al aceptar, la emisora recibe push real en inglés; compartir con amiga → B ve la ruta, se apunta (aviso «amiga_b has joined» a A).
+- [OK] Rodada simulada (259 puntos, 130 km): perfil pasa a 130 km / 1 ruta; logros 3 desbloqueados.
+- [baja] Tras aceptar la amistad, el resultado de «Buscar moteros» sigue diciendo «Sent» hasta recargar.
+- [media, ARREGLADO] Avisos en alemán: el botón «Alle löschen» que añadí en la barra se comía el título («Benachrichtigu…»). Pasa al cuerpo, encima de la lista.
+- [OK] Inicio en alemán (Biker, du), campana con contador 2, «3 neue Erfolge», avisos en alemán con «du».
+- [baja] Resumen de la rodada en alemán: «Durchschnittsgeschwindigkeit» no cabe en su tarjeta y la parte («…gesch / windigkeit»): hay que acortarlo («Ø Tempo») o dejar la tarjeta con FittedBox.
+- [OK] «Meine Routen» y el resumen de la rodada en alemán: fechas «1. Dez. 2026», «130,0 km», niveles «Moderat».
+- [OK, aclaración] Catálogo en alemán «Einfach · Mittel · Schwer» = «Fácil · Moderada · Exigente» del castellano (dificultad del catálogo, distinta del ritmo «Entspannt · Moderat · Anspruchsvoll»): coherente, no se toca.
+- [OK] Registro, login, «olvidé contraseña», salida en el mar, HTML en la bio y amigo inexistente en es/fr/it/pt/de/en: todos los mensajes del servidor salen en el idioma de la cuenta.
+- [baja, ARREGLADO] Avisos de validación con nombres internos («El campo friend id no existe», «bio»): añadidos nombres de campo traducidos en los 6 idiomas (`attributes`).
+- [ALTA, ARREGLADO] Una ruta compartida con amigos (`visibility=friends`) la leía CUALQUIER motero con sesión por `GET rider/routes/{id}` y `/map` (solo se bloqueaba «privada»): datos de la ruta, moto y origen. Ahora una sola regla `Route::visibleTo()` (dueño, pública, amigo del autor, apuntado o invitado) en las tres pantallas. Con prueba automática.
+- [OK] Accesos cruzados (otra cuenta): participantes, apuntarse, borrar, publicar, rodada, motos (editar/borrar/usar), moderación → 404/403. Sin token y token basura → 401.
+- [OK] Límite de intentos de login: 5 fallos → 429 y el login BUENO también espera (bloqueo 15 min por diseño).
+- [media, ARREGLADO] Mensajes de «No autenticado» / «No autorizado» (middleware y 401) salían en castellano en todos los idiomas; ahora traducidos. Añadidas las 4 frases de servidor que faltaban en los 5 idiomas («Cuenta inactiva», «Mi salida»…).
+- [media, ARREGLADO] Detalle de ruta en alemán: etiqueta «Tú», «Viento 5.03 m/s» (con punto y en castellano), y las etiquetas «Apuntado»/«Pendiente» de los participantes estaban escritas a pelo en castellano; ahora traducidas (6 idiomas) y con el decimal del idioma.
+- [baja, ARREGLADO] Perfil: «Motero / Motera» ahora traducido (selector de género), y el aviso de formulario incompleto sale también como barra visible.
+- [OK] Moderación de punta a punta: A denuncia una ruta del catálogo (aviso «Report received»), la repetida se frena («ya la denunciaste»), la moderadora (rol elegido en el login) la ve, la oculta (estado «oculta») y la restaura (vuelve a «verificada»); A recibe «Report handled».
+- [baja, ARREGLADO] Más nombres de campo traducidos en validación (declaración de buena fe, contenido, usuario, rol, decisión).

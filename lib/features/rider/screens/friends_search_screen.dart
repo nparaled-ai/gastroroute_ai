@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/labels.dart';
@@ -13,7 +16,35 @@ class FriendsSearchScreen extends StatefulWidget {
   State<FriendsSearchScreen> createState() => _FriendsSearchScreenState();
 }
 
-class _FriendsSearchScreenState extends State<FriendsSearchScreen> {
+class _FriendsSearchScreenState extends State<FriendsSearchScreen> with WidgetsBindingObserver {
+  /// El otro puede aceptar mientras se mira la pantalla: se vuelve a preguntar al llegar un aviso y al volver a
+  /// la app, sin ruleta ni vaciar la lista (antes seguía diciendo «Enviada» hasta buscar otra vez).
+  StreamSubscription<RemoteMessage>? _push;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    try {
+      _push = FirebaseMessaging.onMessage.listen((_) => _refresh());
+    } catch (_) {
+      // Sin Firebase (pruebas): queda el refresco al volver a la app.
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final query = _searchController.text.trim();
+    if (!_searched || query.length < 2) return;
+    final result = await FriendshipService.search(query);
+    if (!mounted || result['error'] != null || _searchController.text.trim() != query) return;
+    setState(() => _results = List<Map<String, dynamic>>.from(result['results'] ?? []));
+  }
+
   final _searchController = TextEditingController();
   List<Map<String, dynamic>> _results = [];
   bool _loading   = false;
@@ -22,6 +53,8 @@ class _FriendsSearchScreenState extends State<FriendsSearchScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _push?.cancel();
     _searchController.dispose();
     super.dispose();
   }
