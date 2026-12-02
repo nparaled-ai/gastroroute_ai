@@ -336,7 +336,8 @@
         "wind_only": "Vento {wind} m/s",
         "meal_several": "Em {town} há vários sítios onde parar: escolhe o que quiseres.",
         "meal_see_maps": "Ver sítios no Google Maps",
-        "meal_search": "bares e restaurantes"
+        "meal_search": "bares e restaurantes",
+        "routes_remaining_one": "Resta {} rota"
     },
     "verify_email": {
         "title": "Verifique o seu email!",

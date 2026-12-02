@@ -678,7 +678,7 @@ class _RouteResultScreenState extends State<RouteResultScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(color: AppColors.greyDark, borderRadius: BorderRadius.circular(10)),
-                    child: Text('route_result.routes_remaining'.tr(args: ['$_routesRemaining']),
+                    child: Text((_routesRemaining == 1 ? 'route_result.routes_remaining_one' : 'route_result.routes_remaining').tr(args: ['$_routesRemaining']),
                         style: const TextStyle(color: AppColors.grey, fontSize: 11)),
                   ),
               ]),
