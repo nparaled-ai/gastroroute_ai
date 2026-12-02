@@ -378,12 +378,13 @@ class _RouteAssistantReviewScreenState
 
     return Padding(
       padding: const EdgeInsets.only(top: 3),
-      child: Row(
+      // Wrap y no Row: en alemán «Die KI entscheiden lassen» no cabía y salía la franja de desborde.
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
         children: [
           for (final m in const ['km', 'hours', 'ai'])
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: GestureDetector(
+              GestureDetector(
                 onTap: () => _pickDurationMode(m),
                 child: Container(
                   padding:
@@ -408,7 +409,6 @@ class _RouteAssistantReviewScreenState
                   ),
                 ),
               ),
-            ),
         ],
       ),
     );
