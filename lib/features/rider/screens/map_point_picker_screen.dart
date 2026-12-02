@@ -225,8 +225,10 @@ class _MapPointPickerScreenState extends State<MapPointPickerScreen> {
                 const SizedBox(height: 4),
                 // Alto fijo: sin él, la tarjeta crece y encoge con cada
                 // dirección y el botón de confirmar se mueve bajo el dedo.
+                // Caben una línea de nombre y dos de dirección, y crece con la
+                // letra del sistema (con 46 fijos se desbordaba 5 px).
                 SizedBox(
-                  height: 46,
+                  height: 6 + MediaQuery.textScalerOf(context).scale(50),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

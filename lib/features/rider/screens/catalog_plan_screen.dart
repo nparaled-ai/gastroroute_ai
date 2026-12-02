@@ -457,7 +457,7 @@ class _CatalogPlanScreenState extends State<CatalogPlanScreen> {
           if (weather != null) ...[
             const SizedBox(height: 8),
             Text(
-                '${weather['temp'] ?? ''}° · ${weather['description'] ?? ''}',
+                '${(weather['temp'] as num?)?.round() ?? ''}° · ${weather['description'] ?? ''}',
                 style: const TextStyle(color: AppColors.greyText, fontSize: 13)),
             if (r['weather_alert'] != null)
               Text('${r['weather_alert']}',
