@@ -122,8 +122,11 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
         .where((r) {
           final departure = _departureOf(r);
           if (departure == null) return false;
-          return now.isAfter(departure.subtract(_windowBefore)) &&
-              now.isBefore(departure.add(_windowAfter));
+          // Hasta saber a qué distancia está no se sabe cuánto antes avisar:
+          // pasan las de hoy y las que ya están en la media hora.
+          final soon = now.isAfter(departure.subtract(_windowBefore)) ||
+              DateUtils.isSameDay(now, departure);
+          return soon && now.isBefore(departure.add(_windowAfter));
         })
         .toList();
 
@@ -155,6 +158,8 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
       final metres = RouteTrackingManager.haversine(
         position.latitude, position.longitude, lat, lng,
       );
+
+      if (!departureCardDue(now, _departureOf(route)!, metres)) continue;
 
       if (metres <= _nearOriginM) {
         near = route;
@@ -557,6 +562,15 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
       ),
     );
   }
+}
+
+/// Si ya toca enseñar la tarjeta de salida. En la salida, desde 30 minutos
+/// antes; lejos, además un minuto por cada km (en línea recta), para que dé
+/// tiempo a llegar. El final de la ventana lo filtra quien llama.
+@visibleForTesting
+bool departureCardDue(DateTime now, DateTime departure, double metres) {
+  final km = metres > 1000 ? (metres / 1000).round() : 0;
+  return !now.isBefore(departure.subtract(Duration(minutes: 30 + km)));
 }
 
 /// Aviso de que sales de ruta ahora, en la pantalla principal.
