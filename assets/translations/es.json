@@ -337,7 +337,8 @@
         "meal_several": "En {town} hay varios sitios para parar: elige el que quieras.",
         "meal_see_maps": "Ver sitios en Google Maps",
         "meal_search": "bares y restaurantes",
-        "routes_remaining_one": "Queda {} ruta"
+        "routes_remaining_one": "Queda {} ruta",
+        "meal_here": "En {town} puedes parar: míralo en Google Maps."
     },
     "verify_email": {
         "title": "¡Verifica tu email!",

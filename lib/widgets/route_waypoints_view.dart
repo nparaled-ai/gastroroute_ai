@@ -126,6 +126,7 @@ class RouteWaypointsView extends StatelessWidget {
         location: _lunchStop!['location'] ?? '',
         eatery: _lunchStop!['eatery'] is Map ? Map<String, dynamic>.from(_lunchStop!['eatery']) : null,
         suggestion: _lunchStop!['suggestion'] ?? '',
+        places: (_lunchStop!['places'] as num?)?.toInt(),
         time: _lunchStop!['estimated_time'],
         label: 'route_result.lunch_stop'.tr(),
       );
@@ -136,6 +137,7 @@ class RouteWaypointsView extends StatelessWidget {
         location: _dinnerStop!['location'] ?? '',
         eatery: _dinnerStop!['eatery'] is Map ? Map<String, dynamic>.from(_dinnerStop!['eatery']) : null,
         suggestion: _dinnerStop!['suggestion'] ?? '',
+        places: (_dinnerStop!['places'] as num?)?.toInt(),
         time: _dinnerStop!['estimated_time'],
         label: 'route_result.dinner_stop'.tr(),
       );
@@ -431,9 +433,12 @@ class _MealStopRow extends StatelessWidget {
 
   /// El número que le toca en la lista (el mismo del mapa), si la parada es uno de los puntos.
   final int? number;
+
+  /// Cuántos sitios conoce el servidor en esa parada.
+  final int? places;
   const _MealStopRow({
     required this.icon, required this.color, required this.location,
-    required this.suggestion, required this.label, this.time, this.eatery, this.number,
+    required this.suggestion, required this.label, this.time, this.eatery, this.number, this.places,
   });
 
   @override
@@ -518,7 +523,8 @@ class _MealStopRow extends StatelessWidget {
                   ),
               ]),
             ],
-            if (eatery == null && location.isNotEmpty) MealSeveralPlaces(town: location, color: color),
+            if (eatery == null && location.isNotEmpty)
+              MealSeveralPlaces(town: location, color: color, places: places),
             if (suggestion.isNotEmpty) ...[
               const SizedBox(height: 2),
               Text(suggestion, style: const TextStyle(color: AppColors.grey, fontSize: 12)),
@@ -534,13 +540,16 @@ class _MealStopRow extends StatelessWidget {
 class MealSeveralPlaces extends StatelessWidget {
   final String town;
   final Color color;
-  const MealSeveralPlaces({super.key, required this.town, required this.color});
+
+  /// Con dos o más se dice «hay varios»; con uno, o sin saberlo, no se promete cuántos.
+  final int? places;
+  const MealSeveralPlaces({super.key, required this.town, required this.color, this.places});
 
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SizedBox(height: 4),
-      Text('route_result.meal_several'.tr(namedArgs: {'town': town}),
+      Text(((places ?? 0) >= 2 ? 'route_result.meal_several' : 'route_result.meal_here').tr(namedArgs: {'town': town}),
           style: const TextStyle(color: AppColors.grey, fontSize: 12)),
       const SizedBox(height: 4),
       GestureDetector(

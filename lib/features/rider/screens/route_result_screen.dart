@@ -145,11 +145,11 @@ class _RouteResultScreenState extends State<RouteResultScreen> {
       _SuggestionCard(
         icon: Icons.u_turn_left,
         title: 'route_result.repeated_road'.tr(args: [
-          (r['km'] ?? 0).toString(),
-          (r['km_total'] ?? 0).toString(),
+          dec1(context, r['km']),
+          dec1(context, r['km_total']),
         ]),
         subtitle: 'route_result.repeated_road_hint'.tr(args: [
-          (r['mayor_km'] ?? 0).toString(),
+          dec1(context, r['mayor_km']),
         ]),
         color: AppColors.cyan,
       ),
@@ -913,14 +913,7 @@ class _RouteResultScreenState extends State<RouteResultScreen> {
 
               // Almuerzo - solo si se pidió
               if (_route['lunch_stop'] != null) ...[
-                _SectionHeader(icon: Icons.restaurant_outlined,
-                    label: 'route_result.lunch_stop'.tr(), color: AppColors.orange),
-                const SizedBox(height: 8),
-                _SuggestionCard(icon: Icons.restaurant_outlined,
-                    title: _route['lunch_stop']['location'] ?? '',
-                    subtitle: _route['lunch_stop']['suggestion'] ?? '',
-                    badge: _route['lunch_stop']['estimated_time'], color: AppColors.orange),
-                const SizedBox(height: 16),
+                // La parada ya sale en la lista, en su sitio y con su número: aquí solo el aviso del desvío.
                 ..._detourNotice('lunch_stop', Icons.alt_route, AppColors.orange),
               ],
 
@@ -935,14 +928,7 @@ class _RouteResultScreenState extends State<RouteResultScreen> {
 
               // Comer - solo si se pidió
               if (_route['dinner_stop'] != null) ...[
-                _SectionHeader(icon: Icons.dinner_dining,
-                    label: 'route_result.dinner_stop'.tr(), color: AppColors.cyan),
-                const SizedBox(height: 8),
-                _SuggestionCard(icon: Icons.dinner_dining,
-                    title: _route['dinner_stop']['location'] ?? '',
-                    subtitle: _route['dinner_stop']['suggestion'] ?? '',
-                    badge: _route['dinner_stop']['estimated_time'], color: AppColors.cyan),
-                const SizedBox(height: 16),
+                // La parada ya sale en la lista, en su sitio y con su número: aquí solo el aviso del desvío.
                 ..._detourNotice('dinner_stop', Icons.alt_route, AppColors.cyan),
               ],
 
@@ -1409,10 +1395,9 @@ class _SuggestionCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
-  final String? badge;
   final Color color;
   const _SuggestionCard({required this.icon, required this.title, required this.subtitle,
-      required this.color, this.badge});
+      required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -1428,12 +1413,6 @@ class _SuggestionCard extends StatelessWidget {
           Text(title, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 14)),
           if (subtitle.isNotEmpty) Text(subtitle, style: const TextStyle(color: AppColors.grey, fontSize: 12)),
         ])),
-        if (badge != null)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(10)),
-            child: Text(badge!, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700)),
-          ),
       ]),
     );
   }

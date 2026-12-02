@@ -337,7 +337,8 @@
         "meal_several": "In {town} gibt es mehrere Einkehrmöglichkeiten: Such dir eine aus.",
         "meal_see_maps": "Lokale in Google Maps ansehen",
         "meal_search": "Bars und Restaurants",
-        "routes_remaining_one": "{} Route übrig"
+        "routes_remaining_one": "{} Route übrig",
+        "meal_here": "In {town} kannst du einkehren: Schau in Google Maps nach."
     },
     "verify_email": {
         "title": "E-Mail bestätigen!",

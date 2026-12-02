@@ -551,7 +551,8 @@ class _CatalogPlanScreenState extends State<CatalogPlanScreen> {
             ),
             // Solo se nombra a un partner; sin él, decide el motero.
             if (eatery == null && '${meal['location'] ?? ''}'.isNotEmpty)
-              MealSeveralPlaces(town: '${meal['location']}', color: AppColors.gold),
+              MealSeveralPlaces(
+                  town: '${meal['location']}', color: AppColors.gold, places: (meal['places'] as num?)?.toInt()),
           ]),
         ),
       ]),
