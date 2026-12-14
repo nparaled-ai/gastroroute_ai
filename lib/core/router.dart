@@ -1,3 +1,4 @@
+import '../features/rider/screens/route_group_map_screen.dart';
 import 'package:go_router/go_router.dart';
 import '../core/storage/auth_storage.dart';
 import '../core/services/route_tracking_manager.dart';
@@ -190,6 +191,14 @@ final router = GoRouter(
         if (tracking == null) return const RiderHomeScreen();
 
         return RouteTrackingScreen(tracking: tracking);
+      },
+    ),
+    GoRoute(
+      path: '/rider/tracking/group',
+      builder: (context, state) {
+        final e = state.extra;
+        if (e is! Map<String, dynamic>) return const RiderHomeScreen();
+        return RouteGroupMapScreen(routeId: e['route_id'] as int, title: (e['title'] ?? '').toString());
       },
     ),
     GoRoute(

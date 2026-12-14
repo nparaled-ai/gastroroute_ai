@@ -31,6 +31,8 @@ class _RouteTrackingScreenState extends State<RouteTrackingScreen> {
   TrackingState _state = const TrackingState();
   bool _arrivalAsked = false;
   bool _finishing = false;
+  bool _sharing = RouteTrackingManager.instance.sharing;
+  bool _togglingShare = false;
 
   Map<String, dynamic> get _route =>
       Map<String, dynamic>.from(widget.tracking['route'] ?? {});
@@ -231,6 +233,18 @@ class _RouteTrackingScreenState extends State<RouteTrackingScreen> {
     );
   }
 
+  Future<void> _toggleShare(bool on) async {
+    if (_togglingShare) return;
+    setState(() => _togglingShare = true);
+    final ok = await RouteTrackingManager.instance.setSharing(on);
+    if (!mounted) return;
+    setState(() {
+      _togglingShare = false;
+      if (ok) _sharing = on;
+    });
+    if (!ok) _showMessage('tracking.share_failed'.tr());
+  }
+
   String _formatDuration(Duration d) {
     final h = d.inHours.toString().padLeft(2, '0');
     final m = (d.inMinutes % 60).toString().padLeft(2, '0');
@@ -349,7 +363,52 @@ class _RouteTrackingScreenState extends State<RouteTrackingScreen> {
                   ]),
                 ),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 20),
+
+              // Compartir la posiciÃ³n con el grupo: apagado por defecto, por ruta, y solo mientras se graba.
+              Container(
+                padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.greyDark),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    const Icon(Icons.group, color: AppColors.grey, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text('tracking.share_title'.tr(),
+                          style: const TextStyle(color: AppColors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+                    ),
+                    Switch(
+                      value: _sharing,
+                      activeThumbColor: AppColors.orange,
+                      onChanged: _togglingShare ? null : _toggleShare,
+                    ),
+                  ]),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8, bottom: 8),
+                    child: Text('tracking.share_hint'.tr(),
+                        style: const TextStyle(color: AppColors.grey, fontSize: 11, height: 1.5)),
+                  ),
+                  if (_sharing)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => context.push('/rider/tracking/group', extra: {
+                          'route_id': widget.tracking['route_id'] ?? _route['id'],
+                          'title': _route['title'] ?? '',
+                        }),
+                        icon: const Icon(Icons.map_outlined, color: AppColors.orange, size: 18),
+                        label: Text('tracking.share_see_group'.tr(),
+                            style: const TextStyle(color: AppColors.orange)),
+                      ),
+                    ),
+                ]),
+              ),
+
+              const SizedBox(height: 24),
 
               SizedBox(
                 width: double.infinity,

@@ -10,6 +10,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/rider/providers/route_tracking_service.dart';
+
 /// Gestiona el tracking GPS de una ruta en curso.
 ///
 /// Responsabilidades:
@@ -111,6 +113,13 @@ class RouteTrackingManager {
   Map<String, dynamic>? _data;
 
   double _distanceM = 0;
+
+  /// Si se comparte la posición con el grupo en esta ruta (opt-in por ruta, apagado por defecto).
+  bool _sharing = false;
+  DateTime? _lastShareSent;
+  static const _shareEvery = Duration(seconds: 30);
+
+  bool get sharing => _sharing;
 
   /// Punto donde acaba la ruta: el destino, o el origen si es circular.
   double? _targetLat;
@@ -264,6 +273,8 @@ class RouteTrackingManager {
     _trackingId = trackingId;
     _routeId    = routeId;
     _data       = data;
+    _sharing    = false;
+    _lastShareSent = null;
     _startedAt  = DateTime.now();
     _targetLat  = targetLat;
     _targetLng  = targetLng;
@@ -307,6 +318,8 @@ class RouteTrackingManager {
     // Si quien recupera trae los datos frescos del servidor, mandan esos; si
     // no (sin cobertura), se usan los que se guardaron al arrancar.
     _data = data ?? _readPersistedData(prefs);
+    _sharing = _data?['share_position'] == true;
+    _lastShareSent = null;
 
     final startedMs = prefs.getInt(_kStartedAt);
     _startedAt = startedMs != null
@@ -365,6 +378,8 @@ class RouteTrackingManager {
     _positionSub = null;
     await _stopForegroundService();
 
+    _sharing    = false;
+    _lastShareSent = null;
     _trackingId = null;
     _routeId    = null;
     _data       = null;
@@ -464,11 +479,43 @@ class RouteTrackingManager {
     }
 
     _track.add(point);
+    _shareLastPosition(position);
 
     await _persist();
     await _checkArrival(position);
     await _updateForegroundService();
     _stateController.add(state);
+  }
+
+  /// Activa o apaga compartir la posición con el grupo. Devuelve false si el servidor no lo confirma
+  /// (sin cobertura): el interruptor no puede decir que se comparte algo que el servidor no sabe.
+  Future<bool> setSharing(bool on) async {
+    final id = _trackingId;
+    if (id == null) return false;
+    if (!await RouteTrackingService.setShare(id, on)) return false;
+    _sharing = on;
+    _lastShareSent = null;
+    _data = {...?_data, 'share_position': on};
+    await _persist();
+    _stateController.add(state);
+    // Al activarlo ya se ve, sin esperar al siguiente punto del GPS.
+    if (on && _track.isNotEmpty) {
+      final last = _track.last;
+      _lastShareSent = DateTime.now();
+      unawaited(RouteTrackingService.sendPosition(id, last[0].toDouble(), last[1].toDouble()));
+    }
+    return true;
+  }
+
+  /// Sube la última posición, como mucho cada 30 s y sin esperar: si falla (túnel, sin cobertura) no pasa
+  /// nada, el siguiente envío la corrige.
+  void _shareLastPosition(Position p) {
+    final id = _trackingId;
+    if (!_sharing || id == null) return;
+    final now = DateTime.now();
+    if (_lastShareSent != null && now.difference(_lastShareSent!) < _shareEvery) return;
+    _lastShareSent = now;
+    unawaited(RouteTrackingService.sendPosition(id, p.latitude, p.longitude));
   }
 
   double _recalculateDistance() {

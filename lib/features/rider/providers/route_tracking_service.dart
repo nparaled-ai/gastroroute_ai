@@ -45,6 +45,34 @@ class RouteTrackingService {
     }
   }
 
+  /// Activa o apaga compartir la posición en directo. True solo si el servidor lo confirma.
+  static Future<bool> setShare(int trackingId, bool on) async {
+    try {
+      await ApiClient.dio.patch('/rider/trackings/$trackingId/share', data: {'enabled': on});
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Sube la última posición. Fire-and-forget: nunca lanza.
+  static Future<void> sendPosition(int trackingId, double lat, double lng) async {
+    try {
+      await ApiClient.dio.post('/rider/trackings/$trackingId/position', data: {'lat': lat, 'lng': lng});
+    } catch (_) {}
+  }
+
+  /// Los demás del grupo que ruedan esta ruta y comparten. sharing false = yo no comparto, no veo a nadie.
+  /// Null si no se ha podido consultar.
+  static Future<Map<String, dynamic>?> getLive(int routeId) async {
+    try {
+      final r = await ApiClient.dio.get('/rider/routes/$routeId/live');
+      return Map<String, dynamic>.from(r.data);
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Sube el track completo y cierra el tracking.
   ///
   /// [track] es una lista de puntos `[lat, lng, timestampSegundos, precisión]`.
