@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'core/api/api_client.dart';
 import 'core/storage/auth_storage.dart';
 import 'core/theme/app_theme.dart';
@@ -15,7 +17,16 @@ void main() async {
   await Firebase.initializeApp();
   await PushNotificationService.init();
 
+  // Versión instalada y plataforma: van en cada petición para que el servidor pueda exigir actualizar.
+  ApiClient.appVersion = (await PackageInfo.fromPlatform()).version;
+  ApiClient.appPlatform = Platform.isIOS ? 'ios' : 'android';
+
   onUnauthorized = () => router.go('/login');
+  // Actualización obligatoria: pantalla sin salida (si ya está en ella, no se repite).
+  onUpdateRequired = (d) {
+    if (router.routerDelegate.currentConfiguration.uri.path == '/update-required') return;
+    router.go('/update-required', extra: {'store_url': d['store_url'] ?? ''});
+  };
   // Cupo agotado: un aviso que se lee (no una barra de 2 s), con la fecha en que se repone.
   onQuotaReached = (d) {
     final ctx = router.routerDelegate.navigatorKey.currentContext;

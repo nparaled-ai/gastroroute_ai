@@ -1345,6 +1345,12 @@
             "other": "Altro"
         }
     },
+    "update": {
+        "title": "Aggiorna l'app",
+        "body": "È disponibile una nuova versione di GAStroRouteAI e quella che hai non può più essere usata. Aggiorna per continuare.",
+        "button": "Aggiorna",
+        "no_link": "Apri lo store delle app e aggiorna GAStroRouteAI."
+    },
     "quota": {
         "title": "Percorsi IA esauriti",
         "ok": "Capito"

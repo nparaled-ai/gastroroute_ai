@@ -2,6 +2,7 @@ import '../../../core/role_home.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/api/api_client.dart';
 import '../../../core/storage/auth_storage.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -30,6 +31,20 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _navigate() async {
     await Future.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
+    // Actualización obligatoria: antes de entrar a nada se pregunta al servidor. Si no responde, se sigue
+    // (la comprobación fuerte es el 426 en cada petición).
+    try {
+      final r = await ApiClient.dio.get('/app/version', queryParameters: {
+        'platform': ApiClient.appPlatform,
+        'version': ApiClient.appVersion ?? '',
+      });
+      if (r.data is Map && r.data['update_required'] == true) {
+        if (!mounted) return;
+        context.go('/update-required', extra: {'store_url': r.data['store_url'] ?? ''});
+        return;
+      }
+    } catch (_) {}
     if (!mounted) return;
     final isLoggedIn = await AuthStorage.isLoggedIn();
     final role       = await AuthStorage.getRole();

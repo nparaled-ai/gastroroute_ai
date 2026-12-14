@@ -1345,6 +1345,12 @@
             "other": "Autre"
         }
     },
+    "update": {
+        "title": "Mets l'application à jour",
+        "body": "Une nouvelle version de GAStroRouteAI est disponible et la tienne ne peut plus être utilisée. Mets à jour pour continuer.",
+        "button": "Mettre à jour",
+        "no_link": "Ouvre la boutique d'applications et mets GAStroRouteAI à jour."
+    },
     "quota": {
         "title": "Itinéraires IA épuisés",
         "ok": "Compris"

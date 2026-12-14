@@ -7,8 +7,15 @@ void Function()? onUnauthorized;
 /// Cupo de rutas con IA agotado (403 con `quota_reached`): la app enseña un aviso claro, con la fecha en que se repone.
 void Function(Map data)? onQuotaReached;
 
+/// El servidor exige una versión más nueva (426): la app pasa a la pantalla de actualizar, sin salida.
+void Function(Map data)? onUpdateRequired;
+
 class ApiClient {
-  static const String baseUrl = 'http://192.168.1.14:8000/api/v1';
+  static const String baseUrl = 'http://192.168.1.25:8000/api/v1';
+
+  /// Versión instalada (ej. "1.0.0") y plataforma; los fija main.dart al arrancar y van en cada petición.
+  static String? appVersion;
+  static String appPlatform = 'android';
 
   static final _storage = FlutterSecureStorage();
 
@@ -38,9 +45,18 @@ class ApiClient {
           // El de la interfaz (appLanguage) manda; el guardado es solo el respaldo.
           final lang = appLanguage ?? await _storage.read(key: 'language') ?? 'es';
           options.headers['Accept-Language'] = lang;
+          if (appVersion != null) {
+            options.headers['X-App-Version'] = appVersion;
+            options.headers['X-App-Platform'] = appPlatform;
+          }
           return handler.next(options);
         },
         onError: (error, handler) async {
+          // Actualización obligatoria: el servidor ya no acepta esta versión.
+          final body = error.response?.data;
+          if (error.response?.statusCode == 426 && body is Map && body['update_required'] == true) {
+            onUpdateRequired?.call(body);
+          }
           if (error.response?.statusCode == 401) {
             await _storage.delete(key: 'access_token');
             onUnauthorized?.call();

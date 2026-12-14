@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../core/storage/auth_storage.dart';
 import '../core/services/route_tracking_manager.dart';
 import '../features/auth/screens/splash_screen.dart';
+import '../features/auth/screens/update_required_screen.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/register_screen.dart';
 import '../features/auth/screens/select_role_screen.dart';
@@ -49,6 +50,13 @@ final router = GoRouter(
     GoRoute(
       path: '/splash',
       builder: (context, state) => const SplashScreen(),
+    ),
+    GoRoute(
+      path: '/update-required',
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>?;
+        return UpdateRequiredScreen(storeUrl: '${extra?['store_url'] ?? ''}');
+      },
     ),
     GoRoute(
       path: '/login',
@@ -308,6 +316,7 @@ final router = GoRouter(
     final isAuth     = state.matchedLocation == '/login' ||
                        state.matchedLocation == '/register' ||
                        state.matchedLocation == '/verify-email' ||
+                       state.matchedLocation == '/update-required' ||
                        state.matchedLocation == '/select-role' ||
                        state.matchedLocation == '/forgot-password' ||
                        state.matchedLocation.startsWith('/legal/') ||

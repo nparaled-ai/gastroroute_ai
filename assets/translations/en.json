@@ -1345,6 +1345,12 @@
             "other": "Other"
         }
     },
+    "update": {
+        "title": "Update the app",
+        "body": "There is a new version of GAStroRouteAI and the one you have can no longer be used. Update to continue.",
+        "button": "Update",
+        "no_link": "Open the app store and update GAStroRouteAI."
+    },
     "quota": {
         "title": "AI routes used up",
         "ok": "Got it"

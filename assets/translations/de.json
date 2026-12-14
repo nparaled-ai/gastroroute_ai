@@ -1345,6 +1345,12 @@
             "other": "Sonstiges"
         }
     },
+    "update": {
+        "title": "App aktualisieren",
+        "body": "Es gibt eine neue Version von GAStroRouteAI und deine kann nicht mehr verwendet werden. Aktualisiere, um fortzufahren.",
+        "button": "Aktualisieren",
+        "no_link": "Öffne den App-Store und aktualisiere GAStroRouteAI."
+    },
     "quota": {
         "title": "KI-Routen aufgebraucht",
         "ok": "Verstanden"
