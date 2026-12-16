@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/services/push_notification_service.dart';
 import '../providers/app_notification_service.dart';
 import '../providers/route_tracking_service.dart';
 
@@ -180,25 +181,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       return;
     }
 
-    // Aviso a moderación: hay denuncias por revisar.
-    if (type == 'moderation_report') {
-      context.push('/admin/moderation/reports');
+    // Aviso a moderación: a la cola o a la ruta de la que habla, igual que al tocar el push.
+    if (type.startsWith('moderation_') && type != 'moderation_warning') {
+      final pantalla = PushNotificationService.pantallaModeracion(extra);
+      if (pantalla != null) context.push(pantalla);
       return;
     }
 
-    // Aviso a moderación: alguien ha publicado una ruta para todos. Lleva a verla (solo lectura) y a su autor.
-    if (type == 'moderation_public_route' && extra['route_id'] != null) {
-      context.push('/admin/moderation/public-routes/${extra['route_id']}');
-      return;
-    }
-
-    // Todo lo que apunta a una ruta abre su detalle, incluido el aviso de
+    // Todo lo que apunta a una ruta abre su detalle: compartida, apuntados, publicación y el aviso de
     // salida, que es donde está el botón de iniciar el tracking.
-    if (extra['route_id'] != null &&
-        (type == 'route_shared' ||
-            type == 'route_join' ||
-            type == 'route_declined' ||
-            type == 'route_departure')) {
+    if (extra['route_id'] != null) {
       context.push('/rider/routes/${extra['route_id']}');
       return;
     }

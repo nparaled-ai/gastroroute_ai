@@ -105,9 +105,28 @@ class PushNotificationService {
   /// pantalla ANTERIOR y «atrás» vuelve al perfil equivocado. Se espera a estar ya en el inicio pedido.
   static Future<void> _irA(String home) async {
     router.go(home);
-    for (var i = 0; i < 60 && router.routerDelegate.currentConfiguration.uri.path != home; i++) {
+    // Las pantallas abiertas con `push` no cambian la `uri`: hay que mirar que encima del inicio no quede nada.
+    bool enInicio() {
+      final c = router.routerDelegate.currentConfiguration;
+      return c.uri.path == home && c.matches.length == 1;
+    }
+
+    for (var i = 0; i < 60 && !enInicio(); i++) {
       await Future.delayed(const Duration(milliseconds: 50));
     }
+  }
+
+  /// Pantalla de Moderación de un aviso, o null si basta con su inicio. La usan el push y la campana.
+  static String? pantallaModeracion(Map<String, dynamic> data) {
+    switch ('${data['screen'] ?? ''}') {
+      case 'moderation_routes':           return '/admin/moderation/routes';
+      case 'moderation_comments':         return '/admin/moderation/comments';
+      case 'moderation_catalog_comments': return '/admin/moderation/catalog-comments';
+      case 'moderation_reports':          return '/admin/moderation/reports';
+    }
+    // Ruta publicada para todos: se ve esa ruta.
+    final routeId = int.tryParse('${data['route_id']}');
+    return routeId == null ? null : '/admin/moderation/public-routes/$routeId';
   }
 
   /// Lleva a donde toca el aviso, cambiando antes al perfil al que va dirigido
@@ -130,11 +149,8 @@ class PushNotificationService {
 
     if (target == 'admin') {
       await _irA(homeForRole('admin')!);
-      if (screen == 'moderation_reports') {
-        router.push('/admin/moderation/reports');
-      } else if (screen == 'moderation') {
-        router.push(routeId == null ? '/admin/moderation/comments' : '/admin/moderation/public-routes');
-      }
+      final pantalla = pantallaModeracion(data);
+      if (pantalla != null) router.push(pantalla);
       return;
     }
 
