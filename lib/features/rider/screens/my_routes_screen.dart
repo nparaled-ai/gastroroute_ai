@@ -1149,10 +1149,17 @@ class _RideStat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppColors.grey, fontSize: 12)),
+        // Se encoge antes que cortarse: «En movimiento» no cabe en un cuarto de la tarjeta.
+        Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(label,
+                maxLines: 1,
+                style: const TextStyle(color: AppColors.grey, fontSize: 12)),
+          ),
+        ),
         const SizedBox(height: 2),
         Text(value,
             style: TextStyle(

@@ -131,6 +131,31 @@ class RouteTrackingManager {
   /// Desde cuándo se está dentro del radio de llegada, o null si se está fuera.
   DateTime? _nearSince;
 
+  /// Avisa de la llegada aunque el GPS no mande nada más: con la moto parada no entra
+  /// ninguna posición nueva (filtro de 15 m) y la espera no se cumplía nunca.
+  Timer? _arrivalTimer;
+
+  void _cancelArrivalWait() {
+    _arrivalTimer?.cancel();
+    _arrivalTimer = null;
+    _nearSince = null;
+  }
+
+  /// Más rápido que esto entre dos puntos no es una moto: es el GPS. Pasa al arrancar,
+  /// cuando el móvil entrega primero una posición antigua. Mismos valores que el servidor
+  /// (TrackAnalysisService).
+  static const double _maxJumpKmh = 300;
+  static const double _minJumpM = 500;
+
+  /// [a] y [b] son puntos del track: `[lat, lng, segundos, ...]`.
+  @visibleForTesting
+  static bool isImpossibleJump(List<num> a, List<num> b) {
+    final d = haversine(a[0].toDouble(), a[1].toDouble(), b[0].toDouble(), b[1].toDouble());
+    if (d <= _minJumpM) return false;
+    final dt = math.max(1, (b[2] - a[2]).toInt());
+    return d / dt * 3.6 > _maxJumpKmh;
+  }
+
   /// Para no repetir el aviso de llegada en la misma ruta.
   bool _arrivalNotified = false;
 
@@ -279,7 +304,7 @@ class RouteTrackingManager {
     _targetLat  = targetLat;
     _targetLng  = targetLng;
     _hasLeft    = false;
-    _nearSince  = null;
+    _cancelArrivalWait();
     _arrivalNotified = false;
     _track.clear();
     _distanceM = 0;
@@ -335,7 +360,7 @@ class RouteTrackingManager {
     _targetLng = prefs.getDouble(_kTargetLng);
     _hasLeft   = prefs.getBool(_kHasLeft) ?? false;
     _arrivalNotified = prefs.getBool(_kArrivalDone) ?? false;
-    _nearSince = null;
+    _cancelArrivalWait();
 
     await _startForegroundService();
     _listen();
@@ -365,6 +390,7 @@ class RouteTrackingManager {
   Future<List<List<num>>> pauseRecording() async {
     await _positionSub?.cancel();
     _positionSub = null;
+    _cancelArrivalWait();
     await _stopForegroundService();
     return List<List<num>>.from(_track);
   }
@@ -387,7 +413,7 @@ class RouteTrackingManager {
     _targetLat  = null;
     _targetLng  = null;
     _hasLeft    = false;
-    _nearSince  = null;
+    _cancelArrivalWait();
     _arrivalNotified = false;
     _track.clear();
     _distanceM = 0;
@@ -475,7 +501,8 @@ class RouteTrackingManager {
 
       if (d < floor) return;
 
-      _distanceM += d;
+      // El punto se guarda (la grabación sigue desde él), pero el salto no suma.
+      if (!isImpossibleJump(last, point)) _distanceM += d;
     }
 
     _track.add(point);
@@ -521,6 +548,7 @@ class RouteTrackingManager {
   double _recalculateDistance() {
     var meters = 0.0;
     for (var i = 1; i < _track.length; i++) {
+      if (isImpossibleJump(_track[i - 1], _track[i])) continue;
       meters += haversine(
         _track[i - 1][0].toDouble(), _track[i - 1][1].toDouble(),
         _track[i][0].toDouble(),     _track[i][1].toDouble(),
@@ -594,18 +622,24 @@ class RouteTrackingManager {
     }
 
     if (d > _arrivalRadiusM) {
-      _nearSince = null;
+      _cancelArrivalWait();
       return;
     }
 
     // Dentro del radio: hay que quedarse un rato para descartar que sea un
     // simple paso por delante.
     _nearSince ??= DateTime.now();
-    if (DateTime.now().difference(_nearSince!) < _arrivalDwell) return;
+    _arrivalTimer ??= Timer(_arrivalDwell, _arrive);
+    if (DateTime.now().difference(_nearSince!) >= _arrivalDwell) await _arrive();
+  }
 
+  Future<void> _arrive() async {
+    if (_arrivalNotified || _nearSince == null) return;
+    _cancelArrivalWait();
     _arrivalNotified = true;
     await _persist();
     await _notifyArrival();
+    _stateController.add(state);
   }
 
   /// Fuerza el aviso de llegada, como si se hubiera detectado el destino.
