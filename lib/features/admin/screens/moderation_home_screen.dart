@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/push_notification_service.dart';
 import '../../../widgets/profile_menu_button.dart';
+import '../../rider/providers/app_notification_service.dart';
 import '../providers/moderation_service.dart';
 
 /// Inicio de Moderación: lo pendiente de cada tipo.
@@ -22,22 +23,32 @@ class ModerationHomeScreen extends StatefulWidget {
 class _ModerationHomeScreenState extends State<ModerationHomeScreen> {
   Map<String, int>? _counts;
   bool _loading = true;
+  int _unread = 0;
 
   @override
   void initState() {
     super.initState();
     _load();
+    AppNotificationService.leidos.addListener(_load);
     final aviso = PushNotificationService.consumePending();
     if (aviso != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => PushNotificationService.open(aviso));
     }
   }
 
+  @override
+  void dispose() {
+    AppNotificationService.leidos.removeListener(_load);
+    super.dispose();
+  }
+
   Future<void> _load() async {
     final c = await ModerationService.summary();
+    final unread = await AppNotificationService.getUnreadCount();
     if (!mounted) return;
     setState(() {
       _counts = c;
+      _unread = unread;
       _loading = false;
     });
   }
@@ -58,9 +69,16 @@ class _ModerationHomeScreenState extends State<ModerationHomeScreen> {
         actions: [
           // La campana de este perfil: solo los avisos de moderación.
           IconButton(
-            icon: const Icon(Icons.notifications_outlined, color: AppColors.white),
+            icon: Badge(
+              isLabelVisible: _unread > 0,
+              label: Text(_unread > 9 ? '9+' : '$_unread'),
+              child: const Icon(Icons.notifications_outlined, color: AppColors.white),
+            ),
             tooltip: 'notifications.title'.tr(),
-            onPressed: () => context.push('/rider/notifications'),
+            onPressed: () async {
+              await context.push('/rider/notifications');
+              _load();
+            },
           ),
           const ProfileMenuButton(),
         ],

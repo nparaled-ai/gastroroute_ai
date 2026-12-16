@@ -1,7 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../../../core/api/api_client.dart';
 
 class AppNotificationService {
+  /// Sube cada vez que se marcan como leídos: quien pinte el número de la campana se refresca, se haya llegado
+  /// a los avisos por la campana o tocando un push.
+  static final ValueNotifier<int> leidos = ValueNotifier(0);
+
   static Future<Map<String, dynamic>> getNotifications() async {
     try {
       final response = await ApiClient.dio.get('/notifications');
@@ -26,6 +31,7 @@ class AppNotificationService {
   static Future<void> markAllRead() async {
     try {
       await ApiClient.dio.patch('/notifications/read-all');
+      leidos.value++;
     } catch (_) {}
   }
 

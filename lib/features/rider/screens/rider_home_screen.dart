@@ -56,6 +56,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
     super.initState();
     _loadProfile();
     _loadNotifications();
+    AppNotificationService.leidos.addListener(_loadNotifications);
     _recoverTracking();
     _openRouteFromPush();
     _checkDeparture();
@@ -84,6 +85,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
 
   @override
   void dispose() {
+    AppNotificationService.leidos.removeListener(_loadNotifications);
     _trackingSub?.cancel();
     _lifecycle?.dispose();
     super.dispose();
