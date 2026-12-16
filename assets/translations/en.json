@@ -513,7 +513,7 @@
         "too_short_failed": "Not enough of the ride was recorded to save this route. Tap Finish again when you have coverage.",
         "discard_failed": "Couldn't discard the route. Try again when you have coverage.",
         "share_title": "Share my position with the group",
-        "share_hint": "Only riders signed up to this route who also share can see it. Only while you record: it is deleted when you finish. You can turn it off any time.",
+        "share_hint": "Only riders signed up to this route who also share can see it. Only while you record: it is deleted when you finish. It is on by default; you can turn it off any time.",
         "share_see_group": "See the group on the map",
         "share_failed": "Could not change it. Check your signal and try again.",
         "live_title": "Group live",

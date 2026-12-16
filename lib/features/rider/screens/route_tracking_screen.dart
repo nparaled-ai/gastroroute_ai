@@ -103,10 +103,11 @@ class _RouteTrackingScreenState extends State<RouteTrackingScreen> {
 
     if (finish == true) {
       await _finish();
+    } else {
+      // Si decide seguir, no se le vuelve a preguntar, tampoco al reabrir la
+      // app. Le queda el botón de finalizar.
+      await RouteTrackingManager.instance.dismissArrival();
     }
-    // Si decide seguir, no se le vuelve a preguntar: el gestor solo marca la
-    // llegada una vez por ruta, y volver a insistir mientras aparca sería
-    // molesto. Le queda el botón de finalizar.
   }
 
   // ---------------------------------------------------------------------

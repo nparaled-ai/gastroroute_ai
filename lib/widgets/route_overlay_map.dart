@@ -3,6 +3,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../core/theme/app_theme.dart';
 import '../core/utils/polyline_codec.dart';
+import 'mapa_vivo.dart';
 
 /// Mapa con dos trazados superpuestos para compararlos: el de la ruta que se revisa (naranja)
 /// y el de una ruta del catálogo (azul). Se encuadra solo sobre los dos.
@@ -68,7 +69,7 @@ class _RouteOverlayMapState extends State<RouteOverlayMap> {
       height: widget.height,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
-        child: GoogleMap(
+        child: MapaVivo(child: GoogleMap(
           initialCameraPosition: CameraPosition(target: first, zoom: 8),
           onMapCreated: (c) {
             _map = c;
@@ -78,7 +79,7 @@ class _RouteOverlayMapState extends State<RouteOverlayMap> {
           zoomControlsEnabled: false,
           mapToolbarEnabled: false,
           myLocationButtonEnabled: false,
-        ),
+        )),
       ),
     );
   }

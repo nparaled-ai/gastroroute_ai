@@ -10,6 +10,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../core/theme/app_theme.dart';
 import '../providers/route_assistant_service.dart';
 import '../providers/route_service.dart';
+import '../../../widgets/mapa_vivo.dart';
 
 /// Varias formas de hacer la misma ruta, para elegir antes de calcular nada.
 ///
@@ -623,7 +624,7 @@ class _RouteAssistantOptionsScreenState
         height: 212,
         child: Stack(
           children: [
-            GoogleMap(
+            MapaVivo(child: GoogleMap(
               initialCameraPosition: CameraPosition(
                 target: _pointsOf(0).first,
                 zoom: 8,
@@ -642,7 +643,7 @@ class _RouteAssistantOptionsScreenState
               // pelean con el scroll de la lista.
               scrollGesturesEnabled: false,
               rotateGesturesEnabled: false,
-            ),
+            )),
 
             // El aviso va SOBRE el mapa, no al pie de la pantalla: es
             // mirándolo cuando se confunde un trazo con una carretera.

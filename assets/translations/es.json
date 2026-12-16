@@ -513,7 +513,7 @@
         "too_short_failed": "No se ha grabado recorrido suficiente para guardar esta ruta. Vuelve a pulsar Finalizar cuando tengas cobertura.",
         "discard_failed": "No se pudo descartar la ruta. Vuelve a intentarlo cuando tengas cobertura.",
         "share_title": "Compartir mi posición con el grupo",
-        "share_hint": "Solo la ven quienes están apuntados a esta ruta y también comparten. Solo mientras grabas: al terminar se borra. Puedes apagarlo cuando quieras.",
+        "share_hint": "Solo la ven quienes están apuntados a esta ruta y también comparten. Solo mientras grabas: al terminar se borra. Viene activado; puedes apagarlo cuando quieras.",
         "share_see_group": "Ver al grupo en el mapa",
         "share_failed": "No se ha podido cambiar. Comprueba la cobertura e inténtalo de nuevo.",
         "live_title": "Grupo en directo",

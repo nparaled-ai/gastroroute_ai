@@ -513,7 +513,7 @@
         "too_short_failed": "Non è stato registrato abbastanza percorso per salvare questo giro. Premi di nuovo Termina quando avrai copertura.",
         "discard_failed": "Impossibile scartare il percorso. Riprova quando avrai copertura.",
         "share_title": "Condividi la mia posizione con il gruppo",
-        "share_hint": "La vedono solo i motociclisti iscritti a questo percorso che condividono a loro volta. Solo mentre registri: alla fine viene cancellata. Puoi disattivarla quando vuoi.",
+        "share_hint": "La vedono solo i motociclisti iscritti a questo percorso che condividono a loro volta. Solo mentre registri: alla fine viene cancellata. È attiva per impostazione predefinita; puoi disattivarla quando vuoi.",
         "share_see_group": "Vedi il gruppo sulla mappa",
         "share_failed": "Impossibile modificare. Controlla la copertura e riprova.",
         "live_title": "Gruppo in diretta",

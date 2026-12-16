@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:geolocator/geolocator.dart';
@@ -34,6 +35,7 @@ class RouteTrackingManager {
   static const _kTargetLng    = 'tracking_target_lng';
   static const _kHasLeft      = 'tracking_has_left';
   static const _kArrivalDone  = 'tracking_arrival_done';
+  static const _kArrivalSeen  = 'tracking_arrival_dismissed';
   static const _kData         = 'tracking_data';
 
   // ── Umbrales de la detección de llegada ────────────────────────────────
@@ -117,7 +119,7 @@ class RouteTrackingManager {
   /// Si se comparte la posición con el grupo en esta ruta (opt-in por ruta, apagado por defecto).
   bool _sharing = false;
   DateTime? _lastShareSent;
-  static const _shareEvery = Duration(seconds: 30);
+  static const _shareEvery = Duration(seconds: 10);
 
   bool get sharing => _sharing;
 
@@ -159,6 +161,15 @@ class RouteTrackingManager {
   /// Para no repetir el aviso de llegada en la misma ruta.
   bool _arrivalNotified = false;
 
+  /// El motero dijo «Seguir»: no se le vuelve a preguntar, ni reabriendo la app.
+  bool _arrivalDismissed = false;
+
+  Future<void> dismissArrival() async {
+    _arrivalDismissed = true;
+    await _persist();
+    _stateController.add(state);
+  }
+
   final _stateController = StreamController<TrackingState>.broadcast();
   Stream<TrackingState> get stream => _stateController.stream;
 
@@ -178,7 +189,7 @@ class RouteTrackingManager {
         distanceKm: _distanceM / 1000,
         pointsCount: _track.length,
         lastPoint: _track.isEmpty ? null : _track.last,
-        arrived: _arrivalNotified,
+        arrived: _arrivalNotified && !_arrivalDismissed,
       );
 
   /// Comprueba y solicita el permiso de ubicación.
@@ -298,7 +309,7 @@ class RouteTrackingManager {
     _trackingId = trackingId;
     _routeId    = routeId;
     _data       = data;
-    _sharing    = false;
+    _sharing    = data?['share_position'] == true;
     _lastShareSent = null;
     _startedAt  = DateTime.now();
     _targetLat  = targetLat;
@@ -306,6 +317,7 @@ class RouteTrackingManager {
     _hasLeft    = false;
     _cancelArrivalWait();
     _arrivalNotified = false;
+    _arrivalDismissed = false;
     _track.clear();
     _distanceM = 0;
 
@@ -360,6 +372,7 @@ class RouteTrackingManager {
     _targetLng = prefs.getDouble(_kTargetLng);
     _hasLeft   = prefs.getBool(_kHasLeft) ?? false;
     _arrivalNotified = prefs.getBool(_kArrivalDone) ?? false;
+    _arrivalDismissed = prefs.getBool(_kArrivalSeen) ?? false;
     _cancelArrivalWait();
 
     await _startForegroundService();
@@ -415,6 +428,7 @@ class RouteTrackingManager {
     _hasLeft    = false;
     _cancelArrivalWait();
     _arrivalNotified = false;
+    _arrivalDismissed = false;
     _track.clear();
     _distanceM = 0;
     _lastNotificationUpdate = null;
@@ -430,10 +444,26 @@ class RouteTrackingManager {
     _stateController.add(state);
   }
 
+  AppLifecycleListener? _lifecycle;
+
   void _listen() {
+    // Al cerrar la app desde recientes, el plugin del GPS corta las posiciones por su cuenta aunque el
+    // motor siga vivo (ver MainActivity): hay que volver a pedirlas.
+    _lifecycle ??= AppLifecycleListener(onDetach: _relisten);
     _positionSub = Geolocator.getPositionStream(
       locationSettings: _locationSettings(),
     ).listen(_onPosition, onError: (e) => debugPrint('Tracking GPS: $e'));
+  }
+
+  Future<void> _relisten() async {
+    final old = _positionSub;
+    if (old == null) return;
+    // El plugin recién registrado tarda un momento en estar listo.
+    await Future<void>.delayed(const Duration(seconds: 2));
+    if (_positionSub != old) return;
+    await old.cancel();
+    // Si entretanto se ha terminado la ruta, no se vuelve a grabar.
+    if (_positionSub == old) _listen();
   }
 
   /// Ajustes del GPS, distintos en cada plataforma.
@@ -534,7 +564,7 @@ class RouteTrackingManager {
     return true;
   }
 
-  /// Sube la última posición, como mucho cada 30 s y sin esperar: si falla (túnel, sin cobertura) no pasa
+  /// Sube la última posición, como mucho cada 10 s y sin esperar: si falla (túnel, sin cobertura) no pasa
   /// nada, el siguiente envío la corrige.
   void _shareLastPosition(Position p) {
     final id = _trackingId;
@@ -569,6 +599,7 @@ class RouteTrackingManager {
     if (_targetLng != null) await prefs.setDouble(_kTargetLng, _targetLng!);
     await prefs.setBool(_kHasLeft, _hasLeft);
     await prefs.setBool(_kArrivalDone, _arrivalNotified);
+    await prefs.setBool(_kArrivalSeen, _arrivalDismissed);
     if (_data != null) await prefs.setString(_kData, jsonEncode(_data));
   }
 
@@ -594,6 +625,7 @@ class RouteTrackingManager {
     await prefs.remove(_kTargetLng);
     await prefs.remove(_kHasLeft);
     await prefs.remove(_kArrivalDone);
+    await prefs.remove(_kArrivalSeen);
     await prefs.remove(_kData);
   }
 

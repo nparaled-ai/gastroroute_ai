@@ -513,7 +513,7 @@
         "too_short_failed": "Es wurde zu wenig Strecke aufgezeichnet, um diese Route zu speichern. Tippe erneut auf Beenden, sobald du Empfang hast.",
         "discard_failed": "Die Route konnte nicht verworfen werden. Versuche es erneut, sobald du Empfang hast.",
         "share_title": "Meine Position mit der Gruppe teilen",
-        "share_hint": "Nur Fahrer, die für diese Route angemeldet sind und ebenfalls teilen, sehen sie. Nur während der Aufzeichnung: Am Ende wird sie gelöscht. Du kannst es jederzeit ausschalten.",
+        "share_hint": "Nur Fahrer, die für diese Route angemeldet sind und ebenfalls teilen, sehen sie. Nur während der Aufzeichnung: Am Ende wird sie gelöscht. Standardmäßig eingeschaltet; du kannst es jederzeit ausschalten.",
         "share_see_group": "Gruppe auf der Karte sehen",
         "share_failed": "Konnte nicht geändert werden. Prüfe deinen Empfang und versuche es erneut.",
         "live_title": "Gruppe live",

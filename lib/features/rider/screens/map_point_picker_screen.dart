@@ -5,6 +5,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../widgets/mapa_vivo.dart';
 
 /// Elegir un punto en el mapa: el sitio exacto del que se sale o al que se va.
 ///
@@ -183,7 +184,7 @@ class _MapPointPickerScreenState extends State<MapPointPickerScreen> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                GoogleMap(
+                MapaVivo(child: GoogleMap(
                   initialCameraPosition:
                       CameraPosition(target: _center, zoom: 14),
                   onMapCreated: (c) => _map = c,
@@ -195,7 +196,7 @@ class _MapPointPickerScreenState extends State<MapPointPickerScreen> {
                   myLocationButtonEnabled: false,
                   zoomControlsEnabled: false,
                   mapToolbarEnabled: false,
-                ),
+                )),
 
                 // La mira. Va un poco por encima del centro geométrico porque
                 // la punta del pin es lo que señala, no su centro.

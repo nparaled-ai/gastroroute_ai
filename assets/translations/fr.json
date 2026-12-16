@@ -513,7 +513,7 @@
         "too_short_failed": "Pas assez de parcours enregistré pour sauvegarder cet itinéraire. Appuyez à nouveau sur Terminer quand vous aurez du réseau.",
         "discard_failed": "Impossible d'annuler l'itinéraire. Réessayez quand vous aurez du réseau.",
         "share_title": "Partager ma position avec le groupe",
-        "share_hint": "Seuls les motards inscrits à cet itinéraire qui partagent aussi peuvent la voir. Uniquement pendant l’enregistrement : elle est effacée à la fin. Tu peux la désactiver à tout moment.",
+        "share_hint": "Seuls les motards inscrits à cet itinéraire qui partagent aussi peuvent la voir. Uniquement pendant l’enregistrement : elle est effacée à la fin. Activée par défaut ; tu peux la désactiver à tout moment.",
         "share_see_group": "Voir le groupe sur la carte",
         "share_failed": "Impossible de modifier. Vérifie ta couverture et réessaie.",
         "live_title": "Groupe en direct",

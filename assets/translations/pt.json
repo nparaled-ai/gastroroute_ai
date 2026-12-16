@@ -513,7 +513,7 @@
         "too_short_failed": "Não foi gravado percurso suficiente para guardar esta rota. Volta a tocar em Terminar quando tiveres rede.",
         "discard_failed": "Não foi possível descartar a rota. Tenta de novo quando tiveres rede.",
         "share_title": "Partilhar a minha posição com o grupo",
-        "share_hint": "Só a veem os motociclistas inscritos nesta rota que também partilhem. Só enquanto gravas: ao terminar é apagada. Podes desligar quando quiseres.",
+        "share_hint": "Só a veem os motociclistas inscritos nesta rota que também partilhem. Só enquanto gravas: ao terminar é apagada. Vem ativado; podes desligar quando quiseres.",
         "share_see_group": "Ver o grupo no mapa",
         "share_failed": "Não foi possível alterar. Verifica a cobertura e tenta de novo.",
         "live_title": "Grupo em direto",
