@@ -27,10 +27,9 @@ class _ModerationHomeScreenState extends State<ModerationHomeScreen> {
   void initState() {
     super.initState();
     _load();
-    if (PushNotificationService.consumePendingModeration()) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.push('/admin/moderation/comments');
-      });
+    final aviso = PushNotificationService.consumePending();
+    if (aviso != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => PushNotificationService.open(aviso));
     }
   }
 
@@ -56,7 +55,15 @@ class _ModerationHomeScreenState extends State<ModerationHomeScreen> {
         elevation: 0,
         title: Text('moderation.title'.tr(),
             style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800)),
-        actions: const [ProfileMenuButton()],
+        actions: [
+          // La campana de este perfil: solo los avisos de moderación.
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined, color: AppColors.white),
+            tooltip: 'notifications.title'.tr(),
+            onPressed: () => context.push('/rider/notifications'),
+          ),
+          const ProfileMenuButton(),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: _load,

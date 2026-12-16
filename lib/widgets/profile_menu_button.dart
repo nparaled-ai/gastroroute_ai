@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../core/api/auth_service.dart';
 import '../core/role_home.dart';
-import '../core/services/push_notification_service.dart';
 import '../core/services/route_tracking_manager.dart';
 import '../core/storage/auth_storage.dart';
 import '../core/theme/app_theme.dart';
@@ -144,8 +143,6 @@ class _Menu extends StatelessWidget {
     Navigator.pop(sheet);
 
     if (result['success'] == true) {
-      // El registro del móvil para avisos es de motero: al volver a ese perfil se renueva.
-      if (role == 'rider') PushNotificationService.registerToken();
       final home = homeForRole(role);
       if (home != null && parent.mounted) parent.go(home);
     } else if (parent.mounted) {

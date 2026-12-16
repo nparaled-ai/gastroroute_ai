@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../features/rider/providers/app_notification_service.dart';
 import '../api/auth_service.dart';
+import '../role_home.dart';
 import '../router.dart';
 import '../storage/auth_storage.dart';
 import 'route_tracking_manager.dart';
@@ -79,73 +81,71 @@ class PushNotificationService {
       return;
     }
 
-    if (payload == 'moderation') {
-      openModeration();
-      return;
-    }
-
-    if (payload.startsWith('route:')) {
-      _openRoute(int.tryParse(payload.substring('route:'.length)));
-    }
+    try {
+      open(Map<String, dynamic>.from(jsonDecode(payload) as Map));
+    } catch (_) {}
   }
 
-  /// Ruta que abrir en cuanto la app esté lista.
+  /// Aviso que arrancó la app.
   ///
   /// Necesario porque `init()` se ejecuta ANTES de `runApp`: en ese momento no
   /// hay árbol de widgets ni Navigator, así que navegar desde ahí no hace nada
   /// —la llamada se pierde sin error— y además el `redirect` de autenticación
   /// del router aún no ha decidido si el motero tiene sesión. Se guarda aquí y
   /// la pantalla de inicio la consume cuando ya puede navegar de verdad.
-  static int? _pendingRouteId;
+  static Map<String, dynamic>? _pending;
 
-  /// Un aviso de Moderación pulsado con la app cerrada: se abrirá cuando la app esté lista.
-  static bool _pendingModeration = false;
-
-  static bool consumePendingModeration() {
-    final p = _pendingModeration;
-    _pendingModeration = false;
+  static Map<String, dynamic>? consumePending() {
+    final p = _pending;
+    _pending = null;
     return p;
   }
 
-  /// Lleva a la cola de comentarios, cambiando antes al perfil de administración
-  /// (o de moderador) si se estaba en otro. No cambia de perfil mientras se graba
-  /// una ruta.
-  static Future<void> openModeration() async {
-    if (RouteTrackingManager.instance.isTracking) return;
+  /// `go` tarda en aplicarse (el `redirect` del router es asíncrono): un `push` inmediato se apila sobre la
+  /// pantalla ANTERIOR y «atrás» vuelve al perfil equivocado. Se espera a estar ya en el inicio pedido.
+  static Future<void> _irA(String home) async {
+    router.go(home);
+    for (var i = 0; i < 60 && router.routerDelegate.currentConfiguration.uri.path != home; i++) {
+      await Future.delayed(const Duration(milliseconds: 50));
+    }
+  }
+
+  /// Lleva a donde toca el aviso, cambiando antes al perfil al que va dirigido
+  /// (`target_role`: motero o moderación). Mientras se graba una ruta no se
+  /// cambia de perfil.
+  static Future<void> open(Map<String, dynamic> data) async {
+    final screen = '${data['screen'] ?? ''}';
+    final target = '${data['target_role'] ?? (screen.startsWith('moderation') ? 'admin' : 'rider')}';
+    final routeId = int.tryParse('${data['route_id']}');
     final role = await AuthStorage.getRole();
-    if (role != 'admin' && role != 'moderator') {
-      var r = await AuthService.switchRole('admin');
-      if (r['success'] != true) r = await AuthService.switchRole('moderator');
+    final moderando = role == 'admin' || role == 'moderator';
+    final cambiar = target == 'admin' ? !moderando : (target == 'rider' && role != 'rider');
+
+    if (cambiar) {
+      if (RouteTrackingManager.instance.isTracking) return;
+      var r = await AuthService.switchRole(target);
+      if (r['success'] != true && target == 'admin') r = await AuthService.switchRole('moderator');
       if (r['success'] != true) return;
     }
-    router.go('/admin/moderation');
-    router.push('/admin/moderation/comments');
+
+    if (target == 'admin') {
+      await _irA(homeForRole('admin')!);
+      if (screen == 'moderation_reports') {
+        router.push('/admin/moderation/reports');
+      } else if (screen == 'moderation') {
+        router.push(routeId == null ? '/admin/moderation/comments' : '/admin/moderation/public-routes');
+      }
+      return;
+    }
+
+    if (target != 'rider') return;
+    if (cambiar) await _irA(homeForRole('rider')!);
+    if (routeId != null) {
+      router.push('/rider/routes/$routeId');
+    } else if (screen == 'notifications') {
+      router.push('/rider/notifications');
+    }
   }
-
-  static bool _isModeration(RemoteMessage m) => m.data['screen'] == 'moderation';
-
-  /// Devuelve la ruta pendiente y la olvida, para que no se abra dos veces.
-  static int? consumePendingRoute() {
-    final id = _pendingRouteId;
-    _pendingRouteId = null;
-    return id;
-  }
-
-  /// Lleva al detalle de la ruta.
-  ///
-  /// Sin esto la notificación solo abre la app por donde se quedara, cuando lo
-  /// útil es dejar al motero en la pantalla de la ruta, que es donde está el
-  /// botón de iniciar el tracking — y es justo lo que le estás pidiendo que
-  /// haga con el aviso de salida.
-  static void _openRoute(int? routeId) {
-    debugPrint('[push] _openRoute($routeId)');
-    if (routeId == null) return;
-    router.push('/rider/routes/$routeId');
-  }
-
-  /// Ruta que venga en la carga de datos de un push.
-  static int? _routeIdOf(RemoteMessage message) =>
-      int.tryParse('${message.data['route_id']}');
 
   static Future<void> init() async {
     // Registrar handler de background
@@ -175,11 +175,7 @@ class PushNotificationService {
     // Al tocar un push que llega con la app en segundo plano.
     FirebaseMessaging.onMessageOpenedApp.listen((m) {
       debugPrint('[push] toque con app en SEGUNDO PLANO, data=${m.data}');
-      if (_isModeration(m)) {
-        openModeration();
-        return;
-      }
-      _openRoute(_routeIdOf(m));
+      open(m.data);
     });
 
     // Y el mismo caso con la app cerrada del todo: el push que la arrancó no
@@ -191,20 +187,14 @@ class PushNotificationService {
     final initial = await _messaging.getInitialMessage();
     debugPrint('[push] arranque: getInitialMessage='
         '${initial == null ? "null (no se abrio desde un push)" : "data=${initial.data}"}');
-    if (initial != null) {
-      if (_isModeration(initial)) {
-        _pendingModeration = true;
-      } else {
-        _pendingRouteId = _routeIdOf(initial);
-      }
-    }
+    if (initial != null) _pending = initial.data;
 
     // Mensaje en primer plano → mostrar notificación local
     FirebaseMessaging.onMessage.listen((message) {
       final notification = message.notification;
       if (notification == null) return;
-      final routeId = _routeIdOf(message);
-      final moderacion = _isModeration(message);
+      // Los avisos de moderación suenan con el tono normal del móvil, no con el de la moto.
+      final moderacion = message.data['target_role'] == 'admin';
       _fln.show(
         notification.hashCode,
         notification.title,
@@ -231,8 +221,8 @@ class PushNotificationService {
               ? const DarwinNotificationDetails()
               : const DarwinNotificationDetails(sound: 'sound_moto.mp3'),
         ),
-        // Para que tocarla lleve a la ruta (o a Moderación) también en primer plano.
-        payload: moderacion ? 'moderation' : (routeId == null ? null : 'route:$routeId'),
+        // Para que tocarla lleve a su sitio (y a su perfil) también en primer plano.
+        payload: jsonEncode(message.data),
       );
     });
 
@@ -242,11 +232,12 @@ class PushNotificationService {
 
   static Future<void> registerToken() async {
     try {
-      final token = Platform.isIOS
-          ? await _messaging.getAPNSToken()
-          : await _messaging.getToken();
+      // El de Firebase también en iPhone (el de Apple, getAPNSToken, el servidor no lo sabe usar);
+      // Firebase necesita antes que iOS haya dado el suyo.
+      if (Platform.isIOS && await _messaging.getAPNSToken() == null) return;
+      final token = await _messaging.getToken();
       if (token != null) {
-        await AppNotificationService.registerFcmToken(token);
+        await AppNotificationService.registerDevice(token);
       }
     } catch (_) {}
   }

@@ -232,17 +232,11 @@ class _RiderHomeScreenState extends State<RiderHomeScreen> {
   /// El postFrameCallback espera a que el primer frame esté pintado; sin él la
   /// navegación se lanzaría mientras esta misma pantalla se está construyendo.
   void _openRouteFromPush() {
-    if (PushNotificationService.consumePendingModeration()) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => PushNotificationService.openModeration());
-      return;
-    }
-    final routeId = PushNotificationService.consumePendingRoute();
-    debugPrint('[push] Inicio recoge ruta pendiente: $routeId');
-    if (routeId == null) return;
+    final aviso = PushNotificationService.consumePending();
+    debugPrint('[push] Inicio recoge aviso pendiente: $aviso');
+    if (aviso == null) return;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.push('/rider/routes/$routeId');
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => PushNotificationService.open(aviso));
   }
 
   /// Recupera una ruta que quedó grabándose (app cerrada por el sistema,

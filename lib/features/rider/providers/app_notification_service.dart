@@ -4,7 +4,7 @@ import '../../../core/api/api_client.dart';
 class AppNotificationService {
   static Future<Map<String, dynamic>> getNotifications() async {
     try {
-      final response = await ApiClient.dio.get('/rider/notifications');
+      final response = await ApiClient.dio.get('/notifications');
       return {
         'notifications': List<Map<String, dynamic>>.from(response.data['notifications']),
         'unread_count':  response.data['unread_count'],
@@ -16,7 +16,7 @@ class AppNotificationService {
 
   static Future<int> getUnreadCount() async {
     try {
-      final response = await ApiClient.dio.get('/rider/notifications/unread');
+      final response = await ApiClient.dio.get('/notifications/unread');
       return response.data['unread_count'] ?? 0;
     } catch (_) {
       return 0;
@@ -25,31 +25,32 @@ class AppNotificationService {
 
   static Future<void> markAllRead() async {
     try {
-      await ApiClient.dio.patch('/rider/notifications/read-all');
+      await ApiClient.dio.patch('/notifications/read-all');
     } catch (_) {}
   }
 
   static Future<void> markRead(int id) async {
     try {
-      await ApiClient.dio.patch('/rider/notifications/$id/read');
+      await ApiClient.dio.patch('/notifications/$id/read');
     } catch (_) {}
   }
 
   static Future<void> deleteNotification(int id) async {
     try {
-      await ApiClient.dio.delete('/rider/notifications/$id');
+      await ApiClient.dio.delete('/notifications/$id');
     } catch (_) {}
   }
 
   static Future<void> deleteAllNotifications() async {
     try {
-      await ApiClient.dio.delete('/rider/notifications/all');
+      await ApiClient.dio.delete('/notifications/all');
     } catch (_) {}
   }
 
-  static Future<void> registerFcmToken(String token) async {
+  /// El móvil, para los avisos: vale con cualquier perfil y una persona puede tener varios.
+  static Future<void> registerDevice(String token) async {
     try {
-      await ApiClient.dio.post('/rider/fcm-token', data: {'token': token});
+      await ApiClient.dio.post('/devices', data: {'token': token, 'platform': ApiClient.appPlatform});
     } catch (_) {}
   }
 }

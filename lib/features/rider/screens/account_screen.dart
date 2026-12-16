@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/account_service.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/storage/auth_storage.dart';
+import '../../../core/services/push_notification_service.dart';
 import '../../../core/theme/app_theme.dart';
 
 /// Cuenta y privacidad: cambiar la contraseña, eliminar la cuenta y leer los términos y la política de privacidad.
@@ -174,6 +175,8 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
       });
       return;
     }
+    // El servidor olvida los móviles al cambiar la contraseña (cierra las demás sesiones): este se vuelve a registrar.
+    PushNotificationService.registerToken();
     Navigator.pop(context, true);
   }
 

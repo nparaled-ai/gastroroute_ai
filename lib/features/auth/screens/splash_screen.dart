@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/api/api_client.dart';
+import '../../../core/services/push_notification_service.dart';
 import '../../../core/storage/auth_storage.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -49,6 +50,8 @@ class _SplashScreenState extends State<SplashScreen>
     final isLoggedIn = await AuthStorage.isLoggedIn();
     final role       = await AuthStorage.getRole();
     if (!mounted) return;
+    // Con la sesión ya abierta también se registra el móvil para los avisos (no solo al escribir la contraseña).
+    if (isLoggedIn) PushNotificationService.registerToken();
     // Cada perfil a su pantalla (antes solo el de motero entraba solo).
     final home = isLoggedIn ? await entryRoute(role) : null;
     if (!mounted) return;
