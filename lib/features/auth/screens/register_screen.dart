@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/api/auth_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../widgets/google_sign_in_button.dart';
 import '../../../widgets/legal_links.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -227,6 +228,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ? const SizedBox(width: 20, height: 20,
                           child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
                       : Text('auth.create_account'.tr()),
+                ),
+              ],
+
+              if (_success == null) ...[
+                const SizedBox(height: 16),
+                Row(children: [
+                  const Expanded(child: Divider(color: AppColors.greyDark)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text('auth.or'.tr(), style: const TextStyle(color: AppColors.grey, fontSize: 13)),
+                  ),
+                  const Expanded(child: Divider(color: AppColors.greyDark)),
+                ]),
+                const SizedBox(height: 16),
+                GoogleSignInButton(
+                  label: 'auth.register_google'.tr(),
+                  disabled: _loading,
+                  onError: (e) => setState(() => _error = e),
                 ),
               ],
 
