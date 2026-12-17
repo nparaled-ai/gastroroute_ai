@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/labels.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/money.dart';
 import '../../../widgets/zone_filter.dart';
 import '../providers/route_service.dart' show RouteService, routeListRefresh;
 import '../providers/route_tracking_service.dart';
@@ -574,6 +575,18 @@ class _RouteCard extends StatelessWidget {
     } catch (_) { return date; }
   }
 
+  /// El saldo del grupo de gastos de la ruta («Debes 12,00 EUR»); nada si la ruta no tiene grupo.
+  Widget? _expensesChip(BuildContext context) {
+    final e = route['expenses'];
+    if (e is! Map) return null;
+    final cents = (e['balance_cents'] as num?)?.toInt() ?? 0;
+    final amount = Money.format(cents.abs(), '${e['currency']}', context.locale.toString());
+    if (cents == 0) return _Chip(Icons.payments_outlined, 'expenses.all_settled'.tr(), AppColors.grey);
+    return cents > 0
+        ? _Chip(Icons.payments_outlined, '${'expenses.owed_to_you'.tr()} $amount', AppColors.cyan)
+        : _Chip(Icons.payments_outlined, '${'expenses.you_owe'.tr()} $amount', AppColors.orange);
+  }
+
   @override
   Widget build(BuildContext context) {
     final date = route['departure_date'];
@@ -688,6 +701,7 @@ class _RouteCard extends StatelessWidget {
                   // que las de IA y las de Google Maps no mostraban nada y
                   // parecía que faltaba información según la pestaña.
                   _SourceChip(source: route['source_type']?.toString()),
+                  if (_expensesChip(context) != null) _expensesChip(context)!,
                 ],
               ),
               const SizedBox(height: 8),

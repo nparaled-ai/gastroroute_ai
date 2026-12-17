@@ -13,6 +13,7 @@ import '../../../core/api/api_client.dart';
 import '../../../widgets/rider_avatar.dart';
 import '../../../widgets/route_waypoints_view.dart';
 import '../../../widgets/route_map_image.dart';
+import '../../../widgets/route_expenses_pane.dart';
 import '../providers/route_service.dart';
 import '../providers/route_share_service.dart';
 import '../providers/friendship_service.dart';
@@ -28,7 +29,10 @@ class RouteDetailScreen extends StatefulWidget {
   State<RouteDetailScreen> createState() => _RouteDetailScreenState();
 }
 
-class _RouteDetailScreenState extends State<RouteDetailScreen> {
+class _RouteDetailScreenState extends State<RouteDetailScreen> with SingleTickerProviderStateMixin {
+  /// Pestañas «Ruta» y «Gastos»; la de gastos solo existe para quien organiza la ruta o está confirmado.
+  late final TabController _tabs = TabController(length: 2, vsync: this);
+  int _expenseCount = 0;
   Map<String, dynamic>? _route;
   List<Map<String, dynamic>> _confirmed = [];
   List<Map<String, dynamic>> _pending   = [];
@@ -79,6 +83,7 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
   @override
   void dispose() {
     _trackingSub?.cancel();
+    _tabs.dispose();
     super.dispose();
   }
 
@@ -1212,6 +1217,10 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
     ));
   }
 
+  /// ¿Se enseñan las pestañas Ruta / Gastos? Siempre para quien organiza o está confirmado. En una ruta sin nadie más
+  /// la pestaña pide apuntar a mano a quien va contigo (con app o sin ella) antes de crear el grupo.
+  bool get _hasExpenseTab => !_loading && _route != null && (_isOwner || _isJoined);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -1231,8 +1240,28 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
               icon: const Icon(Icons.refresh, color: AppColors.grey),
               onPressed: _loadRoute),
         ],
+        bottom: !_hasExpenseTab ? null : TabBar(
+          controller: _tabs,
+          labelColor: AppColors.orange,
+          unselectedLabelColor: AppColors.grey,
+          indicatorColor: AppColors.orange,
+          tabs: [
+            Tab(text: 'expenses.tab_route'.tr()),
+            Tab(child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text('expenses.tab_expenses'.tr()),
+              if (_expenseCount > 0) ...[
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                  decoration: BoxDecoration(color: AppColors.orange.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(10)),
+                  child: Text('$_expenseCount', style: const TextStyle(color: AppColors.orange, fontSize: 12, fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ])),
+          ],
+        ),
       ),
-      body: _loading
+      body: _withExpenses(_loading
           ? const Center(child: CircularProgressIndicator(color: AppColors.orange))
           : _route == null
               ? Center(
@@ -1704,7 +1733,25 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
 
                     const SizedBox(height: 32),
                   ]),
-                ),
+                )),
+    );
+  }
+
+  /// Con pestañas, la ruta y los gastos conviven (IndexedStack: ninguna pierde su sitio al cambiar).
+  Widget _withExpenses(Widget route) {
+    if (!_hasExpenseTab) return route;
+    return AnimatedBuilder(
+      animation: _tabs,
+      builder: (context, _) => IndexedStack(index: _tabs.index, children: [
+        route,
+        RouteExpensesPane(
+          routeId: widget.routeId,
+          onCount: (n) {
+            if (n != _expenseCount && mounted) setState(() => _expenseCount = n);
+          },
+          hasOthers: _isJoined || _confirmed.isNotEmpty,
+        ),
+      ]),
     );
   }
 
@@ -2262,11 +2309,8 @@ class _ShareBottomSheetState extends State<_ShareBottomSheet> {
           icon: Icons.public,
           color: AppColors.orange,
           title: 'route_detail.public_zone'.tr(),
-          desc: 'route_detail.public_zone_desc'.tr(),
-          onTap: () {
-            Navigator.pop(context);
-            widget.onSharePublic();
-          },
+          desc: 'route_detail.public_needs_ride'.tr(),
+          onTap: null,
         ),
         const SizedBox(height: 8),
       ];
@@ -2397,7 +2441,9 @@ class _OptionTile extends StatelessWidget {
   final Color color;
   final String title;
   final String desc;
-  final VoidCallback onTap;
+
+  /// null = opción apagada (gris, con candado y sin respuesta al tocar).
+  final VoidCallback? onTap;
   final Widget? trailing;
 
   const _OptionTile({
@@ -2411,6 +2457,7 @@ class _OptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = onTap == null ? AppColors.grey : this.color;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -2445,7 +2492,7 @@ class _OptionTile extends StatelessWidget {
                     color: AppColors.grey, fontSize: 12, height: 1.3)),
           ])),
           const SizedBox(width: 8),
-          trailing ?? Icon(Icons.arrow_forward_ios, color: color, size: 14),
+          trailing ?? Icon(onTap == null ? Icons.lock_outline : Icons.arrow_forward_ios, color: color, size: onTap == null ? 18 : 14),
         ]),
       ),
     );
@@ -2529,8 +2576,8 @@ class _RepeatShareBottomSheetState extends State<_RepeatShareBottomSheet> {
     _OptionTile(
       icon: Icons.public, color: AppColors.orange,
       title: 'route_result.share_public'.tr(),
-      desc: 'route_detail.public_zone_desc'.tr(),
-      onTap: () { Navigator.pop(context); widget.onSharePublic(); },
+      desc: 'route_detail.public_needs_ride'.tr(),
+      onTap: null,
     ),
     const SizedBox(height: 8),
   ];

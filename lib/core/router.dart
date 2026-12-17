@@ -44,6 +44,8 @@ import '../features/rider/screens/achievements_screen.dart';
 import '../features/rider/screens/achievement_celebration_screen.dart';
 import '../features/rider/screens/route_detail_screen.dart';
 import '../features/rider/screens/notifications_screen.dart';
+import '../features/rider/screens/expenses_screen.dart';
+import '../features/rider/screens/expense_form_screen.dart';
 import '../features/auth/screens/verify_email_screen.dart';
 
 final router = GoRouter(
@@ -255,6 +257,21 @@ final router = GoRouter(
       builder: (context, state) {
         final id = int.parse(state.pathParameters['id']!);
         return RouteDetailScreen(routeId: id);
+      },
+    ),
+    GoRoute(
+      path: '/rider/routes/:id/expenses',
+      builder: (context, state) => ExpensesScreen(routeId: int.parse(state.pathParameters['id']!)),
+    ),
+    GoRoute(
+      path: '/rider/expense-groups/:id',
+      builder: (context, state) => ExpensesScreen(groupId: int.parse(state.pathParameters['id']!)),
+    ),
+    GoRoute(
+      path: '/rider/expense-form',
+      builder: (context, state) {
+        final x = state.extra as Map<String, dynamic>;
+        return ExpenseFormScreen(group: Map<String, dynamic>.from(x['group']), expense: x['expense'] == null ? null : Map<String, dynamic>.from(x['expense']));
       },
     ),
     GoRoute(

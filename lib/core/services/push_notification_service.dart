@@ -156,7 +156,10 @@ class PushNotificationService {
 
     if (target != 'rider') return;
     if (cambiar) await _irA(homeForRole('rider')!);
-    if (routeId != null) {
+    final groupId = int.tryParse('${data['group_id']}');
+    if (screen == 'expenses' && groupId != null) {
+      router.push('/rider/expense-groups/$groupId');
+    } else if (routeId != null) {
       router.push('/rider/routes/$routeId');
     } else if (screen == 'notifications') {
       router.push('/rider/notifications');

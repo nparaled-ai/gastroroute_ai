@@ -110,6 +110,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   IconData _iconFor(String type) {
     switch (type) {
+      case 'expense_added':   return Icons.payments_outlined;
+      case 'expense_settled': return Icons.handshake_outlined;
       case 'friend_request':  return Icons.person_add_outlined;
       case 'friend_accepted': return Icons.people;
       case 'friend_rejected': return Icons.person_remove_outlined;
@@ -133,6 +135,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Color _colorFor(String type) {
     switch (type) {
+      case 'expense_added':   return AppColors.orange;
+      case 'expense_settled': return AppColors.cyan;
       case 'friend_request':  return AppColors.orange;
       case 'friend_accepted': return AppColors.cyan;
       case 'friend_rejected': return AppColors.error;
@@ -179,6 +183,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       // Pedida → Recibidas (para aceptarla); aceptada → Amigos; rechazada → Enviadas (ya no está).
       final tab = type == 'friend_request' ? 1 : (type == 'friend_rejected' ? 2 : 0);
       context.push('/rider/friends', extra: {'tab': tab});
+      return;
+    }
+
+    // Gastos del grupo: a su pantalla, no al detalle de la ruta.
+    if (type.startsWith('expense_') && extra['group_id'] != null) {
+      context.push('/rider/expense-groups/${extra['group_id']}');
       return;
     }
 

@@ -1099,11 +1099,8 @@ _OptionCard(
 icon: Icons.public,
 color: AppColors.orange,
 title: 'route_result.share_public'.tr(),
-desc: 'route_result.share_public_desc'.tr(),
-onTap: () {
-Navigator.pop(context);
-widget.onSharePublic();
-},
+desc: 'route_detail.public_needs_ride'.tr(),
+onTap: null,
 ),
 const SizedBox(height: 8),
 ];
@@ -1224,7 +1221,9 @@ class _OptionCard extends StatelessWidget {
   final Color color;
   final String title;
   final String desc;
-  final VoidCallback onTap;
+
+  /// null = opción apagada (gris, con candado y sin respuesta al tocar).
+  final VoidCallback? onTap;
   final Widget? trailing;
 
   const _OptionCard({
@@ -1238,6 +1237,7 @@ class _OptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = onTap == null ? AppColors.grey : this.color;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -1265,7 +1265,7 @@ class _OptionCard extends StatelessWidget {
                 color: AppColors.grey, fontSize: 12, height: 1.3)),
           ])),
           const SizedBox(width: 8),
-          trailing ?? Icon(Icons.arrow_forward_ios, color: color, size: 14),
+          trailing ?? Icon(onTap == null ? Icons.lock_outline : Icons.arrow_forward_ios, color: color, size: onTap == null ? 18 : 14),
         ]),
       ),
     );
