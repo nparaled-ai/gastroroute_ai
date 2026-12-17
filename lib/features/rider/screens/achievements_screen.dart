@@ -390,7 +390,7 @@ class _SpecialDetailSheet extends StatelessWidget {
 
   String _formatDate(BuildContext context, String? iso) {
     if (iso == null) return '';
-    final date = DateTime.tryParse(iso);
+    final date = DateTime.tryParse(iso)?.toLocal();
     return date == null ? '' : DateFormat.yMMMMd(context.locale.toString()).format(date);
   }
 
@@ -479,7 +479,7 @@ class _CategoryDetailSheet extends StatelessWidget {
 
   String _formatDate(BuildContext context, String? iso) {
     if (iso == null) return '';
-    final date = DateTime.tryParse(iso);
+    final date = DateTime.tryParse(iso)?.toLocal();
     if (date == null) return '';
     return DateFormat.yMMMMd(context.locale.toString()).format(date);
   }

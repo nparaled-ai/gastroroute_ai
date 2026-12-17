@@ -153,7 +153,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   String _timeAgo(String? createdAt) {
     if (createdAt == null) return '';
-    final dt = DateTime.tryParse(createdAt);
+    // El servidor manda UTC: se pasa a la hora del móvil para que el día de «5/12/2026» sea el del motero.
+    final dt = DateTime.tryParse(createdAt)?.toLocal();
     if (dt == null) return '';
     final diff = DateTime.now().difference(dt);
     if (diff.inMinutes < 1)  return 'notifications.now'.tr();
