@@ -24,7 +24,21 @@
         "location_failed": "Non è stato possibile ottenere la posizione.",
         "maps_highways_notice": "Se in Google Maps hai disattivato autostrade o pedaggi, non verranno usati anche se li selezioni qui."
     },
-    "auth": {
+    "onboarding": {
+    "title": "Quasi fatto",
+    "question": "Come userai l’app?",
+    "hint": "Potrai cambiarlo più avanti.",
+    "ride": "Andare in moto",
+    "ride_desc": "Percorsi, amici, obiettivi",
+    "business": "Ho un’attività",
+    "business_desc": "Bar, officina, negozio, territorio…",
+    "business_pending": "La registrazione delle attività è in sospeso: non è ancora possibile. Per ora entra come motociclista.",
+    "continue": "Continua",
+    "rider_title": "Il tuo profilo motociclista",
+    "name_question": "Come ti chiamiamo?",
+    "start": "Parti in moto"
+  },
+  "auth": {
         "welcome_back": "Bentornato",
         "login_subtitle": "Accedi per continuare",
         "email": "Email",
@@ -33,7 +47,7 @@
         "no_account": "Non hai un account?",
         "register_link": "Registrati",
         "join_community": "Unisciti alla community",
-        "register_subtitle": "Crea il tuo profilo motociclista",
+        "register_subtitle": "Prima il tuo account; il profilo viene dopo",
         "nickname": "Nickname",
         "nickname_hint": "Il tuo nome nella community",
         "min_chars": "Minimo 8 caratteri",

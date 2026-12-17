@@ -24,7 +24,21 @@
         "location_failed": "Não foi possível obter a localização.",
         "maps_highways_notice": "Se no Google Maps tens as autoestradas ou portagens desativadas, não serão usadas mesmo que as marques aqui."
     },
-    "auth": {
+    "onboarding": {
+    "title": "Quase pronto",
+    "question": "Como vais usar a app?",
+    "hint": "Podes mudar mais tarde.",
+    "ride": "Andar de moto",
+    "ride_desc": "Rotas, amigos, conquistas",
+    "business": "Tenho um negócio",
+    "business_desc": "Bar, oficina, loja, região…",
+    "business_pending": "O registo de negócios está pendente: ainda não é possível. Por agora, entra como motard.",
+    "continue": "Continuar",
+    "rider_title": "O teu perfil de motard",
+    "name_question": "Como te chamamos?",
+    "start": "Começar a rodar"
+  },
+  "auth": {
         "welcome_back": "Bem-vindo de volta",
         "login_subtitle": "Inicie sessão para continuar",
         "email": "Email",
@@ -33,7 +47,7 @@
         "no_account": "Não tem conta?",
         "register_link": "Registar",
         "join_community": "Junte-se à comunidade",
-        "register_subtitle": "Crie o seu perfil de motard",
+        "register_subtitle": "Primeiro a tua conta; o perfil vem depois",
         "nickname": "Alcunha",
         "nickname_hint": "O seu nome na comunidade",
         "min_chars": "Mínimo de 8 caracteres",

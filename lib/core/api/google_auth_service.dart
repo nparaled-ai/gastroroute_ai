@@ -42,6 +42,7 @@ class GoogleAuthService {
         email: data['user']['email'],
         role: data['user']['active_role'],
       );
+      await AuthStorage.saveSuggestedNickname(data['suggested_nickname']);
 
       return {'success': true, 'role': data['user']['active_role']};
 

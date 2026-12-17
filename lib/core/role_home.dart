@@ -24,6 +24,9 @@ Future<String?> entryRoute(String? role) async {
 /// uno miraba solo `rider`, y quien entraba con otro perfil se quedaba parado.
 String? homeForRole(String? role) {
   switch (role) {
+    // Cuenta sin ningún perfil todavía.
+    case '':
+      return '/onboarding';
     case 'rider':
       return '/rider/home';
     case 'admin':

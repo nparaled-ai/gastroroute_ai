@@ -94,17 +94,16 @@ class AuthService {
     }
   }
 
-  static Future<Map<String, dynamic>> registerRider({
+  /// Solo la cuenta: el perfil se crea después, ya verificada (ver OnboardingScreen).
+  static Future<Map<String, dynamic>> register({
     required String email,
     required String password,
-    required String nickname,
     required bool acceptTerms,
   }) async {
     try {
-      final response = await ApiClient.dio.post('/auth/register/rider', data: {
+      final response = await ApiClient.dio.post('/auth/register', data: {
         'email':    email,
         'password': password,
-        'nickname': nickname,
         'accept_terms': acceptTerms,
       });
 
@@ -127,6 +126,27 @@ class AuthService {
       return {
         'error': e.response?.data['message'] ?? 'common.connection_error'.tr(),
       };
+    }
+  }
+
+  /// Crea el perfil de motero de la cuenta abierta; el servidor devuelve un token ya con ese perfil.
+  static Future<Map<String, dynamic>> createRiderProfile(String nickname) async {
+    try {
+      final response = await ApiClient.dio.post('/auth/profiles/rider', data: {'nickname': nickname});
+      final data = response.data;
+
+      await AuthStorage.saveToken(data['access_token']);
+      await AuthStorage.saveUser(
+        userId: data['user']['id'].toString(),
+        email:  data['user']['email'],
+        role:   data['user']['active_role'],
+      );
+
+      return {'success': true};
+    } on DioException catch (e) {
+      final errors = e.response?.data?['errors'];
+      if (errors != null) return {'error': (errors as Map).values.first[0]};
+      return {'error': e.response?.data?['message'] ?? 'common.connection_error'.tr()};
     }
   }
 

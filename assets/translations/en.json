@@ -24,7 +24,21 @@
         "location_failed": "Could not get your location.",
         "maps_highways_notice": "If Google Maps has motorways or tolls turned off, they won't be used even if you select them here."
     },
-    "auth": {
+    "onboarding": {
+    "title": "Almost done",
+    "question": "How will you use the app?",
+    "hint": "You can change this later.",
+    "ride": "Ride",
+    "ride_desc": "Routes, friends, achievements",
+    "business": "I have a business",
+    "business_desc": "Bar, workshop, shop, district…",
+    "business_pending": "Business sign-up is pending: it is not available yet. For now, join as a rider.",
+    "continue": "Continue",
+    "rider_title": "Your rider profile",
+    "name_question": "What should we call you?",
+    "start": "Start riding"
+  },
+  "auth": {
         "welcome_back": "Welcome back",
         "login_subtitle": "Sign in to continue",
         "email": "Email",
@@ -33,7 +47,7 @@
         "no_account": "Don't have an account?",
         "register_link": "Sign up",
         "join_community": "Join the community",
-        "register_subtitle": "Create your rider profile",
+        "register_subtitle": "First your account; your profile comes next",
         "nickname": "Nickname",
         "nickname_hint": "Your name in the community",
         "min_chars": "Minimum 8 characters",

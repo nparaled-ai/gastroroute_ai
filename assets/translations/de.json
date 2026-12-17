@@ -24,7 +24,21 @@
         "location_failed": "Standort konnte nicht ermittelt werden.",
         "maps_highways_notice": "Wenn in Google Maps Autobahnen oder Mautstraßen deaktiviert sind, werden sie trotz deiner Auswahl hier nicht genutzt."
     },
-    "auth": {
+    "onboarding": {
+    "title": "Fast fertig",
+    "question": "Wie wirst du die App nutzen?",
+    "hint": "Du kannst das später ändern.",
+    "ride": "Fahren",
+    "ride_desc": "Routen, Freunde, Erfolge",
+    "business": "Ich habe einen Betrieb",
+    "business_desc": "Bar, Werkstatt, Laden, Region…",
+    "business_pending": "Die Anmeldung für Betriebe steht noch aus: Sie ist noch nicht möglich. Steig vorerst als Biker ein.",
+    "continue": "Weiter",
+    "rider_title": "Dein Biker-Profil",
+    "name_question": "Wie sollen wir dich nennen?",
+    "start": "Losfahren"
+  },
+  "auth": {
         "welcome_back": "Willkommen zurück",
         "login_subtitle": "Melde dich an, um weiterzumachen",
         "email": "E-Mail",
@@ -33,7 +47,7 @@
         "no_account": "Kein Konto?",
         "register_link": "Registrieren",
         "join_community": "Der Community beitreten",
-        "register_subtitle": "Erstelle dein Bikerprofil",
+        "register_subtitle": "Zuerst dein Konto, dann dein Profil",
         "nickname": "Spitzname",
         "nickname_hint": "Dein Name in der Community",
         "min_chars": "Mindestens 8 Zeichen",

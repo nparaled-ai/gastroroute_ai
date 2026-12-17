@@ -6,6 +6,7 @@ import '../features/auth/screens/splash_screen.dart';
 import '../features/auth/screens/update_required_screen.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/register_screen.dart';
+import '../features/auth/screens/onboarding_screen.dart';
 import '../features/auth/screens/select_role_screen.dart';
 import '../features/admin/screens/moderation_home_screen.dart';
 import '../features/admin/screens/moderation_comments_screen.dart';
@@ -126,6 +127,10 @@ final router = GoRouter(
     GoRoute(
       path: '/admin/moderation/catalog-comments',
       builder: (context, state) => const ModerationCatalogCommentsScreen(),
+    ),
+    GoRoute(
+      path: '/onboarding',
+      builder: (context, state) => const OnboardingScreen(),
     ),
     GoRoute(
       path: '/register',

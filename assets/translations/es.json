@@ -24,7 +24,21 @@
         "location_failed": "No se pudo obtener la ubicación.",
         "maps_highways_notice": "Si en Google Maps tienes desactivadas las autopistas o los peajes, no saldrán aunque las marques aquí."
     },
-    "auth": {
+    "onboarding": {
+    "title": "Casi listo",
+    "question": "¿Cómo vas a usar la app?",
+    "hint": "Podrás cambiarlo más adelante.",
+    "ride": "Rodar",
+    "ride_desc": "Rutas, amigos, logros",
+    "business": "Tengo un negocio",
+    "business_desc": "Bar, taller, tienda, comarca…",
+    "business_pending": "El alta de negocios está pendiente: todavía no se puede hacer. De momento entra como motero.",
+    "continue": "Continuar",
+    "rider_title": "Tu perfil de motero",
+    "name_question": "¿Cómo te llamamos?",
+    "start": "Empezar a rodar"
+  },
+  "auth": {
         "welcome_back": "Bienvenido de vuelta",
         "login_subtitle": "Inicia sesión para continuar",
         "email": "Email",
@@ -33,7 +47,7 @@
         "no_account": "¿No tienes cuenta?",
         "register_link": "Regístrate",
         "join_community": "Únete a la comunidad",
-        "register_subtitle": "Crea tu perfil motero",
+        "register_subtitle": "Primero tu cuenta; el perfil viene después",
         "nickname": "Nickname",
         "nickname_hint": "Tu nombre en la comunidad",
         "min_chars": "Mínimo 8 caracteres",

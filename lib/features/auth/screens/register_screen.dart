@@ -16,7 +16,6 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController    = TextEditingController();
   final _passwordController = TextEditingController();
-  final _nicknameController = TextEditingController();
   bool _loading  = false;
   bool _obscure  = true;
   // Terminos, politica de privacidad y edad minima: sin marcarla no se crea la cuenta (RGPD arts. 7 y 8).
@@ -32,7 +31,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _privacyTap.dispose();
     _emailController.dispose();
     _passwordController.dispose();
-    _nicknameController.dispose();
     super.dispose();
   }
 
@@ -43,10 +41,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
     setState(() { _loading = true; _error = null; _success = null; });
 
-    final result = await AuthService.registerRider(
+    final result = await AuthService.register(
       email:    _emailController.text.trim(),
       password: _passwordController.text,
-      nickname: _nicknameController.text.trim(),
       acceptTerms: _accepted,
     );
 
@@ -109,18 +106,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   style: const TextStyle(color: AppColors.grey, fontSize: 14)),
 
               const SizedBox(height: 32),
-
-              TextFormField(
-                controller: _nicknameController,
-                style: const TextStyle(color: AppColors.white),
-                decoration: InputDecoration(
-                  labelText: 'auth.nickname'.tr(),
-                  prefixIcon: const Icon(Icons.person_outlined, color: AppColors.grey),
-                  hintText: 'auth.nickname_hint'.tr(),
-                ),
-              ),
-
-              const SizedBox(height: 16),
 
               TextFormField(
                 controller: _emailController,

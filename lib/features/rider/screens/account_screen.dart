@@ -25,19 +25,6 @@ class AccountScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _deleteAccount(BuildContext context) async {
-    final deleted = await showDialog<bool>(
-      context: context,
-      builder: (_) => const _DeleteAccountDialog(),
-    );
-    if (deleted == true && context.mounted) {
-      await ApiClient.deleteToken();
-      await AuthStorage.clear();
-      await AuthStorage.clearCredentials();   // y el correo recordado: la cuenta ya no existe
-      if (context.mounted) context.go('/login');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -79,11 +66,25 @@ class AccountScreen extends StatelessWidget {
             title: 'account.delete'.tr(),
             subtitle: 'account.delete_desc'.tr(),
             danger: true,
-            onTap: () => _deleteAccount(context),
+            onTap: () => confirmDeleteAccount(context),
           ),
         ],
       ),
     );
+  }
+}
+
+/// Pide la confirmación, borra la cuenta y vuelve al inicio de sesión. También lo usa quien aún no tiene perfil.
+Future<void> confirmDeleteAccount(BuildContext context) async {
+  final deleted = await showDialog<bool>(
+    context: context,
+    builder: (_) => const _DeleteAccountDialog(),
+  );
+  if (deleted == true && context.mounted) {
+    await ApiClient.deleteToken();
+    await AuthStorage.clear();
+    await AuthStorage.clearCredentials();   // y el correo recordado: la cuenta ya no existe
+    if (context.mounted) context.go('/login');
   }
 }
 

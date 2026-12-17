@@ -47,6 +47,13 @@ class AuthStorage {
   static Future<String?> getLanguage() async =>
       await _storage.read(key: _keyLanguage);
 
+  // Apodo que se propone al crear el perfil (el nombre de la cuenta de Google).
+  static Future<void> saveSuggestedNickname(String? name) async =>
+      await _storage.write(key: 'suggested_nickname', value: name);
+
+  static Future<String?> getSuggestedNickname() async =>
+      await _storage.read(key: 'suggested_nickname');
+
   // Recordar credenciales (SharedPreferences - más fiable que SecureStorage para esto)
   // Solo se recuerda el CORREO. La contraseña NO se guarda nunca (antes se guardaba en claro en las
   // preferencias del móvil); la sesión dura 60 días y no hace falta volver a escribirla. El parámetro `password`

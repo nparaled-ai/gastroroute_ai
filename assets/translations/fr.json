@@ -24,7 +24,21 @@
         "location_failed": "Impossible d’obtenir la position.",
         "maps_highways_notice": "Si Google Maps a désactivé les autoroutes ou les péages, ils ne seront pas utilisés même si vous les cochez ici."
     },
-    "auth": {
+    "onboarding": {
+    "title": "Presque prêt",
+    "question": "Comment vas-tu utiliser l’appli ?",
+    "hint": "Tu pourras changer plus tard.",
+    "ride": "Rouler",
+    "ride_desc": "Itinéraires, amis, succès",
+    "business": "J’ai un commerce",
+    "business_desc": "Bar, atelier, boutique, territoire…",
+    "business_pending": "L’inscription des commerces est en attente : elle n’est pas encore possible. Pour l’instant, entre comme motard.",
+    "continue": "Continuer",
+    "rider_title": "Ton profil motard",
+    "name_question": "Comment t’appelle-t-on ?",
+    "start": "Prendre la route"
+  },
+  "auth": {
         "welcome_back": "Bon retour",
         "login_subtitle": "Connectez-vous pour continuer",
         "email": "Email",
@@ -33,7 +47,7 @@
         "no_account": "Pas de compte?",
         "register_link": "S'inscrire",
         "join_community": "Rejoindre la communauté",
-        "register_subtitle": "Créez votre profil motard",
+        "register_subtitle": "D’abord ton compte ; le profil vient ensuite",
         "nickname": "Pseudo",
         "nickname_hint": "Votre nom dans la communauté",
         "min_chars": "Minimum 8 caractères",
