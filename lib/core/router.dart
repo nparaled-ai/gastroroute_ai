@@ -13,6 +13,7 @@ import '../features/admin/screens/moderation_comments_screen.dart';
 import '../features/admin/screens/moderation_routes_screen.dart';
 import '../features/admin/screens/similar_routes_screen.dart';
 import '../features/admin/screens/moderation_catalog_comments_screen.dart';
+import '../features/admin/screens/moderation_blocked_users_screen.dart';
 import '../features/admin/screens/moderation_public_routes_screen.dart';
 import '../features/admin/screens/moderation_reports_screen.dart';
 import '../features/legal/legal_screen.dart';
@@ -105,6 +106,10 @@ final router = GoRouter(
     GoRoute(
       path: '/admin/moderation/public-routes',
       builder: (context, state) => const ModerationPublicRoutesScreen(),
+    ),
+    GoRoute(
+      path: '/admin/moderation/blocked-users',
+      builder: (context, state) => const ModerationBlockedUsersScreen(),
     ),
     GoRoute(
       path: '/admin/moderation/public-routes/:id',

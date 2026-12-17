@@ -144,6 +144,12 @@ class _ModerationHomeScreenState extends State<ModerationHomeScreen> {
               onTap: () => context.push('/admin/moderation/public-routes'),
             ),
             _Tile(
+              icon: Icons.block,
+              label: 'moderation.blocked_accounts'.tr(),
+              count: 0,
+              onTap: () => context.push('/admin/moderation/blocked-users'),
+            ),
+            _Tile(
               icon: Icons.storefront_outlined,
               label: 'moderation.partners'.tr(),
               count: c['partners'] ?? 0,

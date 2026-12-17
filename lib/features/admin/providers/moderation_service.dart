@@ -155,6 +155,17 @@ class ModerationService {
     }
   }
 
+  /// Cuentas bloqueadas (la más reciente primero). null = sin conexión.
+  static Future<List<Map<String, dynamic>>?> blockedUsers() async {
+    try {
+      final r = await ApiClient.dio.get('/admin/moderation/blocked-users');
+      return List<Map<String, dynamic>>.from(
+          (r.data['users'] as List).map((e) => Map<String, dynamic>.from(e as Map)));
+    } on DioException {
+      return null;
+    }
+  }
+
   static Future<String?> unblockUser(int userId) async {
     try {
       await ApiClient.dio.post('/admin/moderation/users/$userId/unblock');
