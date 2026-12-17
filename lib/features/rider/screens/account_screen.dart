@@ -12,8 +12,24 @@ import '../../../core/theme/app_theme.dart';
 ///
 /// Lo exigen la ley (RGPD: derecho de supresión, información) y las tiendas de aplicaciones (borrar la cuenta
 /// desde la propia app).
-class AccountScreen extends StatelessWidget {
+class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
+
+  @override
+  State<AccountScreen> createState() => _AccountScreenState();
+}
+
+class _AccountScreenState extends State<AccountScreen> {
+  /// Las cuentas de Google no tienen contraseña propia: el cambio solo se ofrece cuando el servidor dice que la hay.
+  bool _hasPassword = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ApiClient.dio.get('/auth/me').then((r) {
+      if (mounted && r.data is Map && r.data['has_password'] == true) setState(() => _hasPassword = true);
+    }).catchError((_) {});
+  }
 
   Future<void> _changePassword(BuildContext context) async {
     final changed = await showDialog<bool>(
@@ -39,12 +55,13 @@ class AccountScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _Tile(
-            icon: Icons.lock_reset,
-            title: 'account.change_password'.tr(),
-            subtitle: 'account.change_password_desc'.tr(),
-            onTap: () => _changePassword(context),
-          ),
+          if (_hasPassword)
+            _Tile(
+              icon: Icons.lock_reset,
+              title: 'account.change_password'.tr(),
+              subtitle: 'account.change_password_desc'.tr(),
+              onTap: () => _changePassword(context),
+            ),
           _Tile(
             icon: Icons.business_outlined,
             title: 'legal.notice'.tr(),
@@ -236,6 +253,20 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
   bool _busy = false;
   String? _error;
 
+  /// Si la cuenta tiene contraseña se pide; las de Google no la tienen y se confirman escribiendo la palabra.
+  /// null mientras el servidor no ha contestado.
+  bool? _hasPassword;
+
+  @override
+  void initState() {
+    super.initState();
+    ApiClient.dio.get('/auth/me').then((r) {
+      if (mounted) setState(() => _hasPassword = !(r.data is Map && r.data['has_password'] == false));
+    }).catchError((_) {
+      if (mounted) setState(() => _hasPassword = true);
+    });
+  }
+
   @override
   void dispose() {
     _password.dispose();
@@ -247,10 +278,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
       _busy = true;
       _error = null;
     });
-    // Cuenta de Google: no tiene contraseña, se confirma escribiendo la palabra.
-    final googleAccount = _password.text.trim().toUpperCase() == 'ELIMINAR' ||
-        _password.text.trim().toUpperCase() == 'DELETE';
-    final r = googleAccount
+    final r = _hasPassword == false
         ? await AccountService.deleteAccount(confirm: _password.text.trim().toUpperCase())
         : await AccountService.deleteAccount(password: _password.text);
     if (!mounted) return;
@@ -273,12 +301,15 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('account.delete_warning'.tr(), style: const TextStyle(color: AppColors.white, fontSize: 14, height: 1.45)),
           const SizedBox(height: 14),
-          TextField(
-            controller: _password,
-            obscureText: true,
-            style: const TextStyle(color: AppColors.white),
-            decoration: InputDecoration(labelText: 'account.delete_confirm_password'.tr()),
-          ),
+          if (_hasPassword != null)
+            TextField(
+              controller: _password,
+              obscureText: _hasPassword == true,
+              textCapitalization: _hasPassword == true ? TextCapitalization.none : TextCapitalization.characters,
+              style: const TextStyle(color: AppColors.white),
+              decoration: InputDecoration(
+                  labelText: (_hasPassword == true ? 'account.delete_confirm_password' : 'account.delete_confirm_word').tr()),
+            ),
           if (_error != null) ...[
             const SizedBox(height: 8),
             Text(_error!, style: const TextStyle(color: AppColors.error, fontSize: 13)),
@@ -288,7 +319,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
       actions: [
         TextButton(onPressed: _busy ? null : () => Navigator.pop(context, false), child: Text('common.cancel'.tr())),
         TextButton(
-          onPressed: _busy ? null : _submit,
+          onPressed: (_busy || _hasPassword == null) ? null : _submit,
           child: _busy
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
               : Text('account.delete_final'.tr(), style: const TextStyle(color: AppColors.error)),

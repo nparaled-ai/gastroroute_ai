@@ -199,7 +199,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
                   Text('profile.no_motos'.tr(), style: const TextStyle(color: AppColors.grey)),
                   const SizedBox(height: 12),
                   ElevatedButton(
-                    onPressed: () => context.go('/rider/motos'),
+                    onPressed: () async { await context.push('/rider/motos/add'); if (mounted) _loadProfile(); },
                     style: ElevatedButton.styleFrom(minimumSize: const Size(160, 44)),
                     child: Text('profile.add_moto'.tr()),
                   ),
