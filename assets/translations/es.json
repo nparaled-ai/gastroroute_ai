@@ -1321,6 +1321,14 @@
         "reaccept_must": "Para continuar tienes que aceptar los términos y la política de privacidad.",
         "notice": "Aviso legal"
     },
+    "biometric": {
+        "title": "Entrar con huella",
+        "login_button": "Entrar con huella",
+        "desc": "Podrás iniciar sesión con tu huella, tu cara o el patrón del móvil, sin escribir la contraseña. Con la sesión ya iniciada la app abre como siempre.",
+        "reason": "Entra en GastroRouteAI",
+        "confirm": "Confirma para activar la entrada con huella",
+        "error": "No se ha podido activar. Inténtalo de nuevo."
+    },
     "account": {
         "title": "Cuenta y privacidad",
         "change_password": "Cambiar contraseña",

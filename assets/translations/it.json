@@ -1321,6 +1321,14 @@
         "reaccept_must": "Per continuare devi accettare i termini e l’informativa sulla privacy.",
         "notice": "Avviso legale"
     },
+    "biometric": {
+        "title": "Entra con l'impronta",
+        "login_button": "Entra con l'impronta",
+        "desc": "Potrai accedere con l'impronta, il volto o la sequenza del telefono, senza scrivere la password. Con la sessione già aperta l'app si apre come sempre.",
+        "reason": "Accedi a GastroRouteAI",
+        "confirm": "Conferma per attivare l'accesso con l'impronta",
+        "error": "Impossibile attivarlo. Riprova."
+    },
     "account": {
         "title": "Account e privacy",
         "change_password": "Cambia password",

@@ -1321,6 +1321,14 @@
         "reaccept_must": "Para continuar tens de aceitar os termos e a política de privacidade.",
         "notice": "Aviso legal"
     },
+    "biometric": {
+        "title": "Entrar com a impressão digital",
+        "login_button": "Entrar com a impressão digital",
+        "desc": "Poderás iniciar sessão com a impressão digital, o rosto ou o padrão do telemóvel, sem escrever a palavra-passe. Com a sessão já iniciada, a app abre como sempre.",
+        "reason": "Entra no GastroRouteAI",
+        "confirm": "Confirma para ativar a entrada com impressão digital",
+        "error": "Não foi possível ativar. Tenta de novo."
+    },
     "account": {
         "title": "Conta e privacidade",
         "change_password": "Alterar palavra-passe",

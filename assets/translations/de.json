@@ -1321,6 +1321,14 @@
         "reaccept_must": "Um fortzufahren, musst du die Bedingungen und die Datenschutzerklärung akzeptieren.",
         "notice": "Rechtlicher Hinweis"
     },
+    "biometric": {
+        "title": "Mit Fingerabdruck anmelden",
+        "login_button": "Mit Fingerabdruck anmelden",
+        "desc": "Du kannst dich mit Fingerabdruck, Gesicht oder Handymuster anmelden, ohne das Passwort einzugeben. Bei bereits geöffneter Sitzung startet die App wie gewohnt.",
+        "reason": "Bei GastroRouteAI anmelden",
+        "confirm": "Bestätige, um die Anmeldung per Fingerabdruck zu aktivieren",
+        "error": "Aktivierung fehlgeschlagen. Versuche es erneut."
+    },
     "account": {
         "title": "Konto und Datenschutz",
         "change_password": "Passwort ändern",

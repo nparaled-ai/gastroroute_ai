@@ -83,8 +83,25 @@ class AuthStorage {
     };
   }
 
-  // Limpiar todo al logout
-  static Future<void> clear() async => await _storage.deleteAll();
+  // Llave de «Entrar con huella»: es de este móvil, no de la sesión, y sobrevive a «Cerrar sesión».
+  static const _keyDeviceToken = 'device_login_token';
+
+  static Future<void> saveDeviceToken(String token) async =>
+      await _storage.write(key: _keyDeviceToken, value: token);
+
+  static Future<String?> getDeviceToken() async {
+    final t = await _storage.read(key: _keyDeviceToken);
+    return (t == null || t.isEmpty) ? null : t;
+  }
+
+  static Future<void> deleteDeviceToken() async => await _storage.delete(key: _keyDeviceToken);
+
+  // Limpiar todo al logout (menos la llave de «Entrar con huella»)
+  static Future<void> clear() async {
+    final llave = await getDeviceToken();
+    await _storage.deleteAll();
+    if (llave != null) await saveDeviceToken(llave);
+  }
 
   // ¿Está logueado?
   static Future<bool> isLoggedIn() async {

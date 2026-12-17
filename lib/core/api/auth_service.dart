@@ -59,6 +59,43 @@ class AuthService {
     }
   }
 
+  /// «Entrar con huella»: inicia sesión con la llave de este móvil (la huella ya se ha verificado antes).
+  /// Devuelve lo mismo que [login]; con varios perfiles, además, el boleto para elegir sin contraseña.
+  static Future<Map<String, dynamic>> deviceLogin(String deviceToken) async {
+    try {
+      final response = await ApiClient.dio.post('/auth/device-login', data: {'device_token': deviceToken});
+      final data = response.data;
+
+      if (data['select_role'] == true) {
+        return {
+          'select_role':     true,
+          'user_id':         data['user_id'],
+          'roles':           data['roles'],
+          'selection_token': data['selection_token'],
+        };
+      }
+
+      await AuthStorage.saveToken(data['access_token']);
+      await AuthStorage.saveUser(
+        userId: data['user']['id'].toString(),
+        email:  data['user']['email'],
+        role:   data['user']['active_role'],
+      );
+      return {'success': true, 'role': data['user']['active_role']};
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      if (e.response?.statusCode == 401 && data is Map && data['device_invalid'] == true) {
+        // La llave ya no vale (contraseña cambiada, caducada, apagada desde otro sitio): se olvida.
+        await AuthStorage.deleteDeviceToken();
+        return {'device_invalid': true, 'error': data['message'] ?? 'common.connection_error'.tr()};
+      }
+      if (e.response?.statusCode == 403 && data is Map && data['verify_pending'] == true) {
+        return {'verify_pending': true, 'email': data['email'] ?? '', 'message': data['message'] ?? ''};
+      }
+      return {'error': (data is Map ? data['message'] : null) ?? 'common.connection_error'.tr()};
+    }
+  }
+
   static Future<Map<String, dynamic>> selectRole({
     required int userId,
     required String role,

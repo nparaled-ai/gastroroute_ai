@@ -1321,6 +1321,14 @@
         "reaccept_must": "To continue you must accept the terms and the privacy policy.",
         "notice": "Legal notice"
     },
+    "biometric": {
+        "title": "Sign in with fingerprint",
+        "login_button": "Sign in with fingerprint",
+        "desc": "You will be able to sign in with your fingerprint, face or phone pattern, without typing your password. With a session already open, the app opens as usual.",
+        "reason": "Sign in to GastroRouteAI",
+        "confirm": "Confirm to turn on fingerprint sign-in",
+        "error": "Could not turn it on. Please try again."
+    },
     "account": {
         "title": "Account and privacy",
         "change_password": "Change password",

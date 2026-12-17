@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/api/account_service.dart';
 import '../../../core/api/api_client.dart';
+import '../../../core/services/biometric_lock.dart';
 import '../../../core/storage/auth_storage.dart';
 import '../../../core/services/push_notification_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -23,9 +24,31 @@ class _AccountScreenState extends State<AccountScreen> {
   /// Las cuentas de Google no tienen contraseña propia: el cambio solo se ofrece cuando el servidor dice que la hay.
   bool _hasPassword = false;
 
+  /// «Entrar con huella»: solo se ofrece si el móvil tiene algún bloqueo.
+  bool _bioAvailable = false;
+  bool _bioOn = false;
+
+  Future<void> _toggleBio(bool on) async {
+    if (on) {
+      final ok = await BiometricLock.enable('biometric.confirm'.tr());
+      if (!mounted) return;
+      if (!ok) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('biometric.error'.tr())));
+        return;
+      }
+    } else {
+      await BiometricLock.disable();
+    }
+    if (mounted) setState(() => _bioOn = on);
+  }
+
   @override
   void initState() {
     super.initState();
+    BiometricLock.available().then((a) async {
+      final on = a && await BiometricLock.enabled();
+      if (mounted) setState(() { _bioAvailable = a; _bioOn = on; });
+    });
     ApiClient.dio.get('/auth/me').then((r) {
       if (mounted && r.data is Map && r.data['has_password'] == true) setState(() => _hasPassword = true);
     }).catchError((_) {});
@@ -61,6 +84,23 @@ class _AccountScreenState extends State<AccountScreen> {
               title: 'account.change_password'.tr(),
               subtitle: 'account.change_password_desc'.tr(),
               onTap: () => _changePassword(context),
+            ),
+          if (_bioAvailable)
+            Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.greyDark),
+              ),
+              child: SwitchListTile(
+                secondary: const Icon(Icons.fingerprint, color: AppColors.white),
+                title: Text('biometric.title'.tr(), style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w600)),
+                subtitle: Text('biometric.desc'.tr(), style: const TextStyle(color: AppColors.grey, fontSize: 12)),
+                value: _bioOn,
+                activeThumbColor: AppColors.orange,
+                onChanged: _toggleBio,
+              ),
             ),
           _Tile(
             icon: Icons.business_outlined,
@@ -101,6 +141,7 @@ Future<void> confirmDeleteAccount(BuildContext context) async {
     await ApiClient.deleteToken();
     await AuthStorage.clear();
     await AuthStorage.clearCredentials();   // y el correo recordado: la cuenta ya no existe
+    await AuthStorage.deleteDeviceToken();  // y la llave de «Entrar con huella»
     if (context.mounted) context.go('/login');
   }
 }

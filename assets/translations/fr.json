@@ -1321,6 +1321,14 @@
         "reaccept_must": "Pour continuer, vous devez accepter les conditions et la politique de confidentialité.",
         "notice": "Mentions légales"
     },
+    "biometric": {
+        "title": "Entrer avec l'empreinte",
+        "login_button": "Entrer avec l'empreinte",
+        "desc": "Tu pourras te connecter avec ton empreinte, ton visage ou le schéma du téléphone, sans saisir ton mot de passe. Avec une session déjà ouverte, l'app s'ouvre comme d'habitude.",
+        "reason": "Connecte-toi à GastroRouteAI",
+        "confirm": "Confirme pour activer la connexion par empreinte",
+        "error": "Impossible de l'activer. Réessaie."
+    },
     "account": {
         "title": "Compte et confidentialité",
         "change_password": "Changer le mot de passe",

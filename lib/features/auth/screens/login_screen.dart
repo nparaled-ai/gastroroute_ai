@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/api/auth_service.dart';
+import '../../../core/services/biometric_lock.dart';
 import '../../../core/services/push_notification_service.dart';
 import '../../../core/storage/auth_storage.dart';
 import '../../../core/theme/app_theme.dart';
@@ -20,6 +21,9 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController    = TextEditingController();
   final _passwordController = TextEditingController();
   bool _loading = false;
+  bool _loadingBio = false;
+  /// «Entrar con huella»: solo si este móvil tiene la llave y algún bloqueo.
+  bool _bioAvailable = false;
   bool _obscure = true;
   bool _rememberMe = true;
   String? _error;
@@ -28,6 +32,12 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     super.initState();
     _loadSavedCredentials();
+    _checkBiometric();
+  }
+
+  Future<void> _checkBiometric() async {
+    final on = await BiometricLock.available() && await BiometricLock.enabled();
+    if (mounted) setState(() => _bioAvailable = on);
   }
 
   Future<void> _loadSavedCredentials() async {
@@ -83,6 +93,42 @@ class _LoginScreenState extends State<LoginScreen> {
       final role = result['role'];
       PushNotificationService.registerToken();
       final home = await entryRoute(role);
+      if (home != null && mounted) context.go(home);
+    }
+  }
+
+  Future<void> _loginWithBiometric() async {
+    final llave = await AuthStorage.getDeviceToken();
+    if (llave == null) {
+      setState(() => _bioAvailable = false);
+      return;
+    }
+    if (!await BiometricLock.verify('biometric.reason'.tr()) || !mounted) return;
+    setState(() { _loadingBio = true; _error = null; });
+    final result = await AuthService.deviceLogin(llave);
+    if (!mounted) return;
+    setState(() { _loadingBio = false; if (result['device_invalid'] == true) _bioAvailable = false; });
+
+    if (result['verify_pending'] == true) {
+      context.go('/verify-email', extra: {'email': result['email']});
+      return;
+    }
+    if (result['error'] != null) {
+      setState(() => _error = result['error']);
+      return;
+    }
+    if (result['select_role'] == true) {
+      context.go('/select-role', extra: {
+        'user_id':  result['user_id'],
+        'roles':    result['roles'],
+        'password': '',
+        'selection_token': result['selection_token'],
+      });
+      return;
+    }
+    if (result['success'] == true) {
+      PushNotificationService.registerToken();
+      final home = await entryRoute(result['role']);
       if (home != null && mounted) context.go(home);
     }
   }
@@ -240,6 +286,24 @@ class _LoginScreenState extends State<LoginScreen> {
                 disabled: _loading,
                 onError: (e) => setState(() => _error = e),
               ),
+
+              if (_bioAvailable) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: (_loading || _loadingBio) ? null : _loginWithBiometric,
+                  icon: _loadingBio
+                      ? const SizedBox(width: 18, height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
+                      : const Icon(Icons.fingerprint, color: AppColors.white),
+                  label: Text('biometric.login_button'.tr(),
+                      style: const TextStyle(color: AppColors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 52),
+                    side: const BorderSide(color: AppColors.greyDark),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                ),
+              ],
 
               const SizedBox(height: 24),
 

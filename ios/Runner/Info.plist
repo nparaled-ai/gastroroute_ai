@@ -75,6 +75,8 @@
 	     Se pide solo "mientras se usa", igual que en Android: NO se pide
 	     ubicacion permanente (NSLocationAlwaysAndWhenInUseUsageDescription),
 	     por la misma decision de evitar la revision de las tiendas. -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>Desbloquear la app con tu huella o tu cara.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Para grabar el recorrido de tus rutas y detectar los puntos de interés por los que pasas.</string>
 
