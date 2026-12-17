@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/account_service.dart';
-import '../../core/api/api_client.dart';
-import '../../core/storage/auth_storage.dart';
+import '../../core/api/auth_service.dart';
 import '../../core/theme/app_theme.dart';
 
 /// Volver a aceptar los términos y la política: para cuentas anteriores al registro de consentimientos o cuando
@@ -44,8 +43,9 @@ class _ConsentScreenState extends State<ConsentScreen> {
   }
 
   Future<void> _decline() async {
-    await ApiClient.deleteToken();
-    await AuthStorage.clear();
+    // Cerrar sesión de verdad: además de tirar la sesión del móvil, el servidor borra el identificador de avisos
+    // (si no, los avisos seguirían llegando a este móvil a quien acaba de salir).
+    await AuthService.logout();
     if (mounted) context.go('/login');
   }
 

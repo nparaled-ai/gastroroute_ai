@@ -230,6 +230,17 @@ class AuthService {
     }
   }
 
+  /// La sesión se perdió sin poder cerrarla (token caducado, cuenta bloqueada): el servidor no se ha enterado,
+  /// así que se da de baja este móvil con su identificador (no hace falta sesión) y se tira el de Firebase.
+  /// Si no, los avisos de esa cuenta seguirían llegando aquí.
+  static Future<void> forgetDeviceWithoutSession() async {
+    try {
+      final fcm = await FirebaseMessaging.instance.getToken();
+      if (fcm != null) await ApiClient.dio.post('/auth/device-forget', data: {'token': fcm});
+      await FirebaseMessaging.instance.deleteToken();
+    } catch (_) {}
+  }
+
   static Future<void> logout() async {
     // El identificador de avisos de este movil: el servidor lo borra para que no
     // lleguen avisos a quien ya salió, y luego se tira en el propio movil para

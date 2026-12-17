@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'core/api/api_client.dart';
+import 'core/api/auth_service.dart';
 import 'core/storage/auth_storage.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router.dart';
@@ -21,7 +22,10 @@ void main() async {
   ApiClient.appVersion = (await PackageInfo.fromPlatform()).version;
   ApiClient.appPlatform = Platform.isIOS ? 'ios' : 'android';
 
-  onUnauthorized = () => router.go('/login');
+  onUnauthorized = () {
+    AuthService.forgetDeviceWithoutSession();
+    router.go('/login');
+  };
   // Actualización obligatoria: pantalla sin salida (si ya está en ella, no se repite).
   onUpdateRequired = (d) {
     if (router.routerDelegate.currentConfiguration.uri.path == '/update-required') return;
