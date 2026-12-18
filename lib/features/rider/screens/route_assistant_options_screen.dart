@@ -106,14 +106,32 @@ class _RouteAssistantOptionsScreenState
     super.dispose();
   }
 
-  Future<void> _load() async {
+  /// Sitios de las tarjetas que el motero ya ha visto, para que «dame otras» no repita.
+  final Set<String> _seen = {};
+
+  Future<void> _load({bool others = false}) async {
+    final hadOptions = _options.isNotEmpty;
     setState(() {
       _loading = true;
       _error = null;
     });
 
-    final result = await RouteAssistantService.options(widget.payload);
+    final payload = others && _seen.isNotEmpty
+        ? {...widget.payload, 'exclude_names': _seen.toList()}
+        : widget.payload;
+    final result = await RouteAssistantService.options(payload);
     if (!mounted) return;
+
+    // No hay más sitios nuevos que cuadren: se quedan las tarjetas de antes y se dice por qué.
+    if (others && hadOptions && result['exhausted'] == true) {
+      setState(() {
+        _loading = false;
+        _note = result['note'];
+      });
+      // El aviso va arriba de las tarjetas: se sube para que se vea.
+      if (_scroll.hasClients) _scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+      return;
+    }
 
     final options = List<Map<String, dynamic>>.from(
       result['options'] ?? const [],
@@ -136,6 +154,14 @@ class _RouteAssistantOptionsScreenState
     LatLng? asPoint(dynamic p) => p == null
         ? null
         : LatLng((p['lat'] as num).toDouble(), (p['lng'] as num).toDouble());
+
+    if (!others) _seen.clear();
+    for (final o in options) {
+      for (final p in List<Map<String, dynamic>>.from(o['points'] ?? const [])) {
+        final name = p['name']?.toString();
+        if (name != null && name.isNotEmpty) _seen.add(name);
+      }
+    }
 
     setState(() {
       _options = options;
@@ -607,7 +633,7 @@ class _RouteAssistantOptionsScreenState
             ),
           ),
           if (!_invalid) TextButton(
-            onPressed: _load,
+            onPressed: () => _load(others: true),
             child: Text(
               'assistant.options_again'.tr(),
               style: const TextStyle(color: AppColors.cyan, fontSize: 12),
@@ -758,7 +784,7 @@ class _RouteAssistantOptionsScreenState
             const SizedBox(height: 2),
 
             OutlinedButton.icon(
-              onPressed: _load,
+              onPressed: () => _load(others: true),
               icon: const Icon(Icons.refresh, color: AppColors.cyan, size: 16),
               label: Text(
                 'assistant.options_again'.tr(),
@@ -892,6 +918,7 @@ class _RouteAssistantOptionsScreenState
                       : '~${option['approx_km']} km',
                 ),
                 if (hours != null) _chip('$hours h'),
+                if (option['curvy'] == false) _chip('assistant.card_not_twisty'.tr()),
                 for (final t in List<String>.from(option['traits'] ?? const []))
                   _chip(t),
               ],

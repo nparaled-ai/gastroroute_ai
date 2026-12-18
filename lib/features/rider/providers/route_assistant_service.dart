@@ -74,6 +74,8 @@ class RouteAssistantService {
               .map((o) => Map<String, dynamic>.from(o)),
         ),
         'note': response.data['note'],
+        // «Dame otras» sin sitios nuevos que ofrecer: la pantalla se queda con las tarjetas que ya tenía.
+        'exhausted': response.data['exhausted'] == true,
         // Dónde sale. Se quedaba fuera al reenviar la respuesta y el mapa
         // encuadraba solo los hitos, dejando el punto de salida fuera de
         // pantalla: la ruta parecía empezar en mitad del campo.

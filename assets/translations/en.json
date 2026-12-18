@@ -967,6 +967,7 @@
         "options_generating": "Working out the route you picked…",
         "options_sketch": "Rough line, not the final route",
         "options_pick": "MY PICK",
+        "card_not_twisty": "Few curves",
         "options_show": "Show on map",
         "options_choose": "Pick this one",
         "options_again": "None of these, show me others",
