@@ -138,6 +138,7 @@ Future<void> confirmDeleteAccount(BuildContext context) async {
     builder: (_) => const _DeleteAccountDialog(),
   );
   if (deleted == true && context.mounted) {
+    BiometricLock.skipAutoOnce = true;
     await ApiClient.deleteToken();
     await AuthStorage.clear();
     await AuthStorage.clearCredentials();   // y el correo recordado: la cuenta ya no existe

@@ -1330,6 +1330,9 @@
     },
     "biometric": {
         "title": "Mit Fingerabdruck anmelden",
+        "not_active_title": "Noch nicht aktiviert",
+        "not_active_body": "Melde dich einmal mit deinem Passwort an. Danach bitten wir um deinen Fingerabdruck, um sie auf diesem Handy zu aktivieren.",
+        "understood": "Verstanden",
         "login_button": "Mit Fingerabdruck anmelden",
         "desc": "Du kannst dich mit Fingerabdruck, Gesicht oder Handymuster anmelden, ohne das Passwort einzugeben. Bei bereits geöffneter Sitzung startet die App wie gewohnt.",
         "reason": "Bei GastroRouteAI anmelden",

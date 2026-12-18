@@ -13,7 +13,10 @@ class GoogleSignInButton extends StatefulWidget {
   final bool disabled;
   final ValueChanged<String?> onError;
   final ValueChanged<bool>? onBusy;
-  const GoogleSignInButton({super.key, required this.label, required this.onError, this.disabled = false, this.onBusy});
+
+  /// Se llama con la sesión ya iniciada y antes de entrar en la app (el login lo usa para activar la huella).
+  final Future<void> Function()? onLoggedIn;
+  const GoogleSignInButton({super.key, required this.label, required this.onError, this.disabled = false, this.onBusy, this.onLoggedIn});
 
   @override
   State<GoogleSignInButton> createState() => _GoogleSignInButtonState();
@@ -84,6 +87,7 @@ class _GoogleSignInButtonState extends State<GoogleSignInButton> {
     }
     if (result['success'] == true) {
       PushNotificationService.registerToken();
+      await widget.onLoggedIn?.call();
       final home = await entryRoute(result['role']);
       if (home != null && mounted) context.go(home);
     }

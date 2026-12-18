@@ -1330,6 +1330,9 @@
     },
     "biometric": {
         "title": "Entra con l'impronta",
+        "not_active_title": "Non l’hai ancora attivata",
+        "not_active_body": "Accedi una volta con la password e, a fine accesso, ti chiederemo l’impronta per attivarla su questo telefono.",
+        "understood": "Capito",
         "login_button": "Entra con l'impronta",
         "desc": "Potrai accedere con l'impronta, il volto o la sequenza del telefono, senza scrivere la password. Con la sessione già aperta l'app si apre come sempre.",
         "reason": "Accedi a GastroRouteAI",

@@ -22,8 +22,9 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _loading = false;
   bool _loadingBio = false;
-  /// «Entrar con huella»: solo si este móvil tiene la llave y algún bloqueo.
-  bool _bioAvailable = false;
+  /// «Entrar con huella»: el botón sale si el móvil tiene huella, cara, PIN o patrón.
+  bool _bioSupported = false;
+
   bool _obscure = true;
   bool _rememberMe = true;
   String? _error;
@@ -31,13 +32,19 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    BiometricLock.wantActivation = false; // una petición a medias de antes no vale
     _loadSavedCredentials();
     _checkBiometric();
   }
 
   Future<void> _checkBiometric() async {
-    final on = await BiometricLock.available() && await BiometricLock.enabled();
-    if (mounted) setState(() => _bioAvailable = on);
+    final supported = await BiometricLock.available();
+    final on = supported && await BiometricLock.enabled();
+    if (mounted) setState(() => _bioSupported = supported);
+    // Con la huella activada, al abrir el login se pide sola (salvo justo tras «Cerrar sesión»). Si se cancela, queda el login.
+    final saltar = BiometricLock.skipAutoOnce;
+    BiometricLock.skipAutoOnce = false;
+    if (on && !saltar && mounted) await _loginWithBiometric();
   }
 
   Future<void> _loadSavedCredentials() async {
@@ -92,22 +99,37 @@ class _LoginScreenState extends State<LoginScreen> {
     if (result['success'] == true) {
       final role = result['role'];
       PushNotificationService.registerToken();
+      await _activateBiometricIfWanted();
       final home = await entryRoute(role);
       if (home != null && mounted) context.go(home);
     }
   }
 
+  /// Lo pidió pulsando el botón de huella sin tenerla: ahora que hay sesión (contraseña o Google) se activa.
+  Future<void> _activateBiometricIfWanted() async {
+    await BiometricLock.activatePending('biometric.confirm'.tr());
+  }
+
   Future<void> _loginWithBiometric() async {
     final llave = await AuthStorage.getDeviceToken();
     if (llave == null) {
-      setState(() => _bioAvailable = false);
+      BiometricLock.wantActivation = true;
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text('biometric.not_active_title'.tr()),
+          content: Text('biometric.not_active_body'.tr()),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text('biometric.understood'.tr()))],
+        ),
+      );
       return;
     }
     if (!await BiometricLock.verify('biometric.reason'.tr()) || !mounted) return;
     setState(() { _loadingBio = true; _error = null; });
     final result = await AuthService.deviceLogin(llave);
     if (!mounted) return;
-    setState(() { _loadingBio = false; if (result['device_invalid'] == true) _bioAvailable = false; });
+    setState(() => _loadingBio = false);
 
     if (result['verify_pending'] == true) {
       context.go('/verify-email', extra: {'email': result['email']});
@@ -285,9 +307,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 label: 'auth.sign_in_google'.tr(),
                 disabled: _loading,
                 onError: (e) => setState(() => _error = e),
+                onLoggedIn: _activateBiometricIfWanted,
               ),
 
-              if (_bioAvailable) ...[
+              if (_bioSupported) ...[
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: (_loading || _loadingBio) ? null : _loginWithBiometric,

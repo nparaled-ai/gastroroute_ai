@@ -1330,6 +1330,9 @@
     },
     "biometric": {
         "title": "Entrar com a impressão digital",
+        "not_active_title": "Ainda não a ativaste",
+        "not_active_body": "Entra uma vez com a tua palavra-passe e, no fim, pediremos a tua impressão digital para a ativar neste telemóvel.",
+        "understood": "Entendido",
         "login_button": "Entrar com a impressão digital",
         "desc": "Poderás iniciar sessão com a impressão digital, o rosto ou o padrão do telemóvel, sem escrever a palavra-passe. Com a sessão já iniciada, a app abre como sempre.",
         "reason": "Entra no GastroRouteAI",

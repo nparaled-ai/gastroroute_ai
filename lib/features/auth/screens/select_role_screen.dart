@@ -1,5 +1,6 @@
 import '../../../core/services/push_notification_service.dart';
 import '../../../core/role_home.dart';
+import '../../../core/services/biometric_lock.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -82,6 +83,8 @@ class _SelectRoleScreenState extends State<SelectRoleScreen> {
       // El móvil se registra para los avisos también al elegir perfil: antes solo
       // se hacía con un único perfil y quien tenía dos no recibía ninguno.
       PushNotificationService.registerToken();
+      await BiometricLock.activatePending('biometric.confirm'.tr());
+      if (!mounted) return;
       // Cada perfil a su pantalla; el de partner aún no tiene (vuelve al login).
       final home = await entryRoute(role);
       if (!mounted) return;

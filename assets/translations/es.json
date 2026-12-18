@@ -1330,6 +1330,9 @@
     },
     "biometric": {
         "title": "Entrar con huella",
+        "not_active_title": "Aún no la has activado",
+        "not_active_body": "Entra una vez con tu contraseña y, al terminar, te pediremos la huella para activarla en este móvil.",
+        "understood": "Entendido",
         "login_button": "Entrar con huella",
         "desc": "Podrás iniciar sesión con tu huella, tu cara o el patrón del móvil, sin escribir la contraseña. Con la sesión ya iniciada la app abre como siempre.",
         "reason": "Entra en GastroRouteAI",

@@ -11,6 +11,19 @@ import '../storage/auth_storage.dart';
 class BiometricLock {
   static final _auth = LocalAuthentication();
 
+  /// Tras «Cerrar sesión» a propósito el login NO pide la huella solo (para poder cambiar de cuenta). Se gasta una vez.
+  static bool skipAutoOnce = false;
+
+  /// El motero pulsó «Entrar con huella» sin tenerla: al terminar el login (contraseña, Google o elegir perfil) se activa.
+  static bool wantActivation = false;
+
+  /// Si lo pidió y la sesión ya está iniciada, activa la huella (pide la huella una vez). Se gasta al usarla.
+  static Future<void> activatePending(String reason) async {
+    if (!wantActivation) return;
+    wantActivation = false;
+    if (await available() && !await enabled()) await enable(reason);
+  }
+
   /// ¿El móvil tiene huella, cara, PIN o patrón? Sin ningún bloqueo no se ofrece.
   static Future<bool> available() async {
     try {

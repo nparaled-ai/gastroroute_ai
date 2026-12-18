@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:dio/dio.dart';
 import 'api_client.dart';
 import '../storage/auth_storage.dart';
+import '../services/biometric_lock.dart';
 
 class AuthService {
   static Future<Map<String, dynamic>> login({
@@ -242,6 +243,7 @@ class AuthService {
   }
 
   static Future<void> logout() async {
+    BiometricLock.skipAutoOnce = true;
     // El identificador de avisos de este movil: el servidor lo borra para que no
     // lleguen avisos a quien ya salió, y luego se tira en el propio movil para
     // que quien entre después reciba uno nuevo.

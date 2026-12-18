@@ -1330,6 +1330,9 @@
     },
     "biometric": {
         "title": "Entrer avec l'empreinte",
+        "not_active_title": "Tu ne l’as pas encore activée",
+        "not_active_body": "Connecte-toi une fois avec ton mot de passe et, ensuite, nous te demanderons ton empreinte pour l’activer sur ce téléphone.",
+        "understood": "Compris",
         "login_button": "Entrer avec l'empreinte",
         "desc": "Tu pourras te connecter avec ton empreinte, ton visage ou le schéma du téléphone, sans saisir ton mot de passe. Avec une session déjà ouverte, l'app s'ouvre comme d'habitude.",
         "reason": "Connecte-toi à GastroRouteAI",

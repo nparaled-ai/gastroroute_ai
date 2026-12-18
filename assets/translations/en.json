@@ -1330,6 +1330,9 @@
     },
     "biometric": {
         "title": "Sign in with fingerprint",
+        "not_active_title": "You haven’t turned it on yet",
+        "not_active_body": "Sign in once with your password and, when you’re in, we’ll ask for your fingerprint to turn it on for this phone.",
+        "understood": "Got it",
         "login_button": "Sign in with fingerprint",
         "desc": "You will be able to sign in with your fingerprint, face or phone pattern, without typing your password. With a session already open, the app opens as usual.",
         "reason": "Sign in to GastroRouteAI",
