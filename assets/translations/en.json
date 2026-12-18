@@ -1,6 +1,7 @@
 {
     "app_name": "GAStroRouteAI",
     "common": {
+        "ok": "OK",
         "save": "Save",
         "cancel": "Cancel",
         "delete": "Delete",
@@ -242,6 +243,7 @@
         "long_day": "That is about {hours} hours on the bike, more with stops: a very long day.",
         "lunch_stop": "Mid-morning stop?",
         "lunch_desc": "AI will find a good spot on the route",
+        "stop_minutes": "(stop ~{min} min)",
         "dinner_stop": "Lunch stop?",
         "dinner_desc": "AI will find a good spot on the route",
         "hotels": "Suggest hotels?",
@@ -346,6 +348,10 @@
         "warn_very_long": "⛔ Very demanding route for 1 day: {km} km / {h} h.",
         "warn_long": "⚠️ Long route for 1 day: {km} km / {h} h.",
         "regenerate_shorter": "Regenerate shorter",
+        "limit_hours": "Limit to {h} hours",
+        "limit_km": "Limit to {km} km",
+        "fuel_stop_one": "You need 1 stop (approx. {km} km)",
+        "fuel_stops_many": "You need {n} stops: {list}",
         "refuel_km": "⛽ Refuel at {km} km",
         "refuel_km_n": "⛽ Refuel at {km} km ({n}/{total})",
         "from_catalog": "Motorcycle routes · {source}",
@@ -770,6 +776,11 @@
         "my_location": "Go to my location"
     },
     "import": {
+        "mock_start": "Start",
+        "mock_share": "Share",
+        "mock_message": "Message",
+        "mock_email": "Email",
+        "mock_copy_link": "Copy\nlink",
         "chip_gas": "Fuel stops",
         "chip_weather": "Weather",
         "chip_times": "Timings",

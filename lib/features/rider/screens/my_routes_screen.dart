@@ -420,7 +420,7 @@ class _RouteListState extends State<_RouteList> {
             _FilterChip(label: 'my_routes.filter_destination'.tr(), active: _routeType == 'destino', color: AppColors.cyan,
                 onTap: () => setState(() => _routeType = _routeType == 'destino'     ? null : 'destino')),
             const _FilterDivider(),
-            _FilterChip(label: 'IA', active: _source == 'ai', color: AppColors.orange,
+            _FilterChip(label: 'my_routes.source_ai'.tr(), active: _source == 'ai', color: AppColors.orange,
                 onTap: () => setState(() => _source = _source == 'ai'           ? null : 'ai')),
             _FilterChip(label: 'Maps', active: _source == 'google_maps', color: AppColors.orange,
                 onTap: () => setState(() => _source = _source == 'google_maps'  ? null : 'google_maps')),

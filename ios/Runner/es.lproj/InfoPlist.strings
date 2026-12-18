@@ -1,0 +1,5 @@
+/* Textos que enseña iOS al pedir permisos (es). Mismas claves en los 6 idiomas: lo comprueba test/i18n_test.dart. */
+"NSFaceIDUsageDescription" = "Desbloquear la app con tu huella o tu cara.";
+"NSLocationWhenInUseUsageDescription" = "Para grabar el recorrido de tus rutas y detectar los puntos de interés por los que pasas.";
+"NSCameraUsageDescription" = "Para hacerte una foto de perfil.";
+"NSPhotoLibraryUsageDescription" = "Para elegir tu foto de perfil de la galería.";

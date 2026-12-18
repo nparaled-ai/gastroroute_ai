@@ -106,7 +106,7 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> with SingleTicker
         content: Text('route_detail.gpx_saved'.tr(namedArgs: {'file': filename})),
         backgroundColor: AppColors.cyan,
         action: SnackBarAction(
-          label: 'OK',
+          label: 'common.ok'.tr(),
           textColor: Colors.white,
           onPressed: () {},
         ),

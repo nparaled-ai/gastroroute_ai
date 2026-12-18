@@ -644,10 +644,10 @@ class _ShareButtonIllustration extends StatelessWidget {
               Text('import.mock_found'.tr(), style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
               Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-                _GoogleMapButton(icon: Icons.directions, label: 'Inicio', color: const Color(0xFF4285F4)),
+                _GoogleMapButton(icon: Icons.directions, label: 'import.mock_start'.tr(), color: const Color(0xFF4285F4)),
                 // Botón compartir resaltado
                 Stack(clipBehavior: Clip.none, children: [
-                  _GoogleMapButton(icon: Icons.share, label: 'Compartir', color: AppColors.orange),
+                  _GoogleMapButton(icon: Icons.share, label: 'import.mock_share'.tr(), color: AppColors.orange),
                   Positioned(
                     top: -8, right: -8,
                     child: Container(
@@ -709,11 +709,11 @@ class _CopyLinkIllustration extends StatelessWidget {
               Text('import.mock_share_via'.tr(), style: TextStyle(color: Colors.white70, fontSize: 12)),
               const SizedBox(height: 12),
               Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-                _ShareOption(icon: Icons.message, label: 'Mensaje', color: Colors.green),
-                _ShareOption(icon: Icons.email, label: 'Email', color: Colors.blue),
+                _ShareOption(icon: Icons.message, label: 'import.mock_message'.tr(), color: Colors.green),
+                _ShareOption(icon: Icons.email, label: 'import.mock_email'.tr(), color: Colors.blue),
                 // Opción copiar enlace resaltada
                 Stack(clipBehavior: Clip.none, children: [
-                  _ShareOption(icon: Icons.copy, label: 'Copiar\nenlace', color: AppColors.cyan),
+                  _ShareOption(icon: Icons.copy, label: 'import.mock_copy_link'.tr(), color: AppColors.cyan),
                   Positioned(
                     top: -6, right: -6,
                     child: Container(

@@ -1455,7 +1455,7 @@ class _RouteGeneratorScreenState extends State<RouteGeneratorScreen> {
                     label: 'planner.gas_stations'.tr(),
                     subtitle: '${_motoHasFuelData
                         ? 'planner.gas_stations_desc'.tr()
-                        : 'planner.gas_stations_no_data'.tr()} (parada ~15 min)',
+                        : 'planner.gas_stations_no_data'.tr()} ${'planner.stop_minutes'.tr(namedArgs: {'min': '15'})}',
                     value: _motoHasFuelData && _suggestGasStations,
                     enabled: _motoHasFuelData,
                     color: AppColors.gold,
@@ -1465,7 +1465,7 @@ class _RouteGeneratorScreenState extends State<RouteGeneratorScreen> {
                   _ToggleOption(
                     icon: Icons.restaurant_outlined,
                     label: 'planner.lunch_stop'.tr(),
-                    subtitle: '${'planner.lunch_desc'.tr()} (parada ~30 min)',
+                    subtitle: '${'planner.lunch_desc'.tr()} ${'planner.stop_minutes'.tr(namedArgs: {'min': '30'})}',
                     value: _suggestLunch, enabled: true, color: AppColors.orange,
                     onChanged: (val) => setState(() => _suggestLunch = val),
                   ),

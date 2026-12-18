@@ -1,6 +1,7 @@
 {
     "app_name": "GAStroRouteAI",
     "common": {
+        "ok": "OK",
         "save": "Enregistrer",
         "cancel": "Annuler",
         "delete": "Supprimer",
@@ -242,6 +243,7 @@
         "long_day": "Cela fait environ {hours} heures de moto, plus avec les arrêts : une journée très longue.",
         "lunch_stop": "Arrêt casse-croûte?",
         "lunch_desc": "L'IA trouvera un bon endroit sur l'itinéraire",
+        "stop_minutes": "(arrêt ~{min} min)",
         "dinner_stop": "Arrêt déjeuner?",
         "dinner_desc": "L'IA trouvera un bon endroit sur l'itinéraire",
         "hotels": "Suggérer des hôtels?",
@@ -346,6 +348,10 @@
         "warn_very_long": "⛔ Itinéraire très exigeant pour 1 jour : {km} km / {h} h.",
         "warn_long": "⚠️ Itinéraire long pour 1 jour : {km} km / {h} h.",
         "regenerate_shorter": "Régénérer plus court",
+        "limit_hours": "Limiter à {h} heures",
+        "limit_km": "Limiter à {km} km",
+        "fuel_stop_one": "Il te faut 1 arrêt (env. {km} km)",
+        "fuel_stops_many": "Il te faut {n} arrêts : {list}",
         "refuel_km": "⛽ Faire le plein à {km} km",
         "refuel_km_n": "⛽ Faire le plein à {km} km ({n}/{total})",
         "from_catalog": "Routes moto · {source}",
@@ -770,6 +776,11 @@
         "my_location": "Aller à ma position"
     },
     "import": {
+        "mock_start": "Démarrer",
+        "mock_share": "Partager",
+        "mock_message": "Message",
+        "mock_email": "E-mail",
+        "mock_copy_link": "Copier\nle lien",
         "chip_gas": "Stations",
         "chip_weather": "Météo",
         "chip_times": "Horaires",

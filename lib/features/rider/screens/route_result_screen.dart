@@ -536,10 +536,10 @@ class _RouteResultScreenState extends State<RouteResultScreen> {
         ]),
         const SizedBox(height: 6),
         Row(children: [
-          Expanded(child: _ActionBtn(label: 'Limitar a 6 horas', icon: Icons.access_time, color: AppColors.cyan,
+          Expanded(child: _ActionBtn(label: 'route_result.limit_hours'.tr(namedArgs: {'h': '6'}), icon: Icons.access_time, color: AppColors.cyan,
               onTap: () => context.go('/rider/route-generator', extra: {..._buildFormData(), 'duration_mode': 'hours', 'hours': 6}))),
           const SizedBox(width: 8),
-          Expanded(child: _ActionBtn(label: 'Limitar a 350 km', icon: Icons.speed, color: AppColors.orange,
+          Expanded(child: _ActionBtn(label: 'route_result.limit_km'.tr(namedArgs: {'km': '350'}), icon: Icons.speed, color: AppColors.orange,
               onTap: () => context.go('/rider/route-generator', extra: {..._buildFormData(), 'duration_mode': 'km', 'km': 350}))),
         ]),
       ]),
@@ -863,8 +863,8 @@ class _RouteResultScreenState extends State<RouteResultScreen> {
                         if (fuelStops.isNotEmpty)
                           Text(
                             fuelStops.length == 1
-                                ? 'Necesitas 1 parada (aprox. ${fuelStops[0]} km)'
-                                : 'Necesitas ${fuelStops.length} paradas: ${fuelStops.map((k) => '${k}km').join(', ')}',
+                                ? 'route_result.fuel_stop_one'.tr(namedArgs: {'km': '${fuelStops[0]}'})
+                                : 'route_result.fuel_stops_many'.tr(namedArgs: {'n': '${fuelStops.length}', 'list': fuelStops.map((k) => '$k km').join(', ')}),
                             style: const TextStyle(color: AppColors.error, fontSize: 12),
                           ),
                       ])),

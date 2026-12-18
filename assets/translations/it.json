@@ -1,6 +1,7 @@
 {
     "app_name": "GAStroRouteAI",
     "common": {
+        "ok": "OK",
         "save": "Salva",
         "cancel": "Annulla",
         "delete": "Elimina",
@@ -242,6 +243,7 @@
         "long_day": "Sono circa {hours} ore in moto, di più con le soste: una giornata molto lunga.",
         "lunch_stop": "Sosta spuntino?",
         "lunch_desc": "L'IA troverà un buon posto sul percorso",
+        "stop_minutes": "(sosta ~{min} min)",
         "dinner_stop": "Sosta pranzo?",
         "dinner_desc": "L'IA troverà un buon posto sul percorso",
         "hotels": "Suggerisci hotel?",
@@ -346,6 +348,10 @@
         "warn_very_long": "⛔ Percorso molto impegnativo per 1 giorno: {km} km / {h} h.",
         "warn_long": "⚠️ Percorso lungo per 1 giorno: {km} km / {h} h.",
         "regenerate_shorter": "Rigenera più corto",
+        "limit_hours": "Limita a {h} ore",
+        "limit_km": "Limita a {km} km",
+        "fuel_stop_one": "Ti serve 1 sosta (circa {km} km)",
+        "fuel_stops_many": "Ti servono {n} soste: {list}",
         "refuel_km": "⛽ Fai rifornimento ai {km} km",
         "refuel_km_n": "⛽ Fai rifornimento ai {km} km ({n}/{total})",
         "from_catalog": "Percorsi in moto · {source}",
@@ -770,6 +776,11 @@
         "my_location": "Vai alla mia posizione"
     },
     "import": {
+        "mock_start": "Avvia",
+        "mock_share": "Condividi",
+        "mock_message": "Messaggio",
+        "mock_email": "Email",
+        "mock_copy_link": "Copia\nlink",
         "chip_gas": "Benzinai",
         "chip_weather": "Meteo",
         "chip_times": "Orari",
