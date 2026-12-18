@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
+import 'package:google_maps_flutter/google_maps_flutter.dart'
+    show CameraPosition, GoogleMap, LatLng, Marker, MarkerId;
 
 import '../../../core/theme/app_theme.dart';
 import '../providers/rider_profile_service.dart';
@@ -357,6 +358,11 @@ class _RouteAssistantReviewScreenState
                             fontSize: 12,
                             height: 1.25)),
                   ],
+
+                  // Mapa pequeño con el punto de salida: se ve de un vistazo si es
+                  // el sitio que se quería. Tocar la fila lo cambia.
+                  if (key == 'origin' && _coordsOf(key) != null)
+                    _miniMap(_coordsOf(key)!),
                 ],
               ],
             ),
@@ -367,6 +373,28 @@ class _RouteAssistantReviewScreenState
       ),
     );
   }
+
+  Widget _miniMap(LatLng p) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: SizedBox(
+            height: 110,
+            // IgnorePointer: el toque pasa a la fila y abre el selector.
+            child: IgnorePointer(
+              child: GoogleMap(
+                key: ValueKey('${p.latitude},${p.longitude}'),
+                initialCameraPosition: CameraPosition(target: p, zoom: 14),
+                markers: {Marker(markerId: const MarkerId('origin'), position: p)},
+                liteModeEnabled: true,
+                zoomControlsEnabled: false,
+                mapToolbarEnabled: false,
+                myLocationButtonEnabled: false,
+              ),
+            ),
+          ),
+        ),
+      );
 
   /// Los tres modos de duración, a la vista y tocables.
   ///

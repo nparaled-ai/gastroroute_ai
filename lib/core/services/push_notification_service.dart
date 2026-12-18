@@ -157,7 +157,12 @@ class PushNotificationService {
     if (target != 'rider') return;
     if (cambiar) await _irA(homeForRole('rider')!);
     final groupId = int.tryParse('${data['group_id']}');
-    if (screen == 'expenses' && groupId != null) {
+    final tipo = '${data['notif_type'] ?? ''}';
+    if (tipo == 'friend_request' || tipo == 'friend_accepted' || tipo == 'friend_rejected') {
+      // Mismo destino que al tocarla en la campana: pedida → Recibidas, aceptada → Amigos, rechazada → Enviadas.
+      router.push('/rider/friends',
+          extra: {'tab': tipo == 'friend_request' ? 1 : (tipo == 'friend_rejected' ? 2 : 0)});
+    } else if (screen == 'expenses' && groupId != null) {
       router.push('/rider/expense-groups/$groupId');
     } else if (routeId != null) {
       router.push('/rider/routes/$routeId');

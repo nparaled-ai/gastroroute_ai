@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/labels.dart';
 import '../../../core/route_times.dart';
 import '../../../core/theme/app_theme.dart';
@@ -14,6 +15,7 @@ import '../../../widgets/rider_avatar.dart';
 import '../../../widgets/route_waypoints_view.dart';
 import '../../../widgets/route_map_image.dart';
 import '../../../widgets/route_expenses_pane.dart';
+import '../../../widgets/meetup_sheets.dart';
 import '../providers/route_service.dart';
 import '../providers/route_share_service.dart';
 import '../providers/friendship_service.dart';
@@ -141,6 +143,129 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> with SingleTicker
 
     _offerStartIfDeparting();
     _checkDistanceToStart();
+    _syncNotice();
+  }
+
+  /// Último aviso del creador al grupo (lo trae la ficha solo para los apuntados).
+  Map<String, dynamic>? _notice;
+
+  /// Si el apuntado ya quitó el cuadro de ESTE aviso. Un aviso nuevo vuelve a salir.
+  bool _noticeClosed = false;
+
+  /// Que el apuntado vea lo que escribió el creador al abrir la ruta: el push se pierde si se toca deprisa y la
+  /// campana obliga a ir a buscarlo. Ventana la primera vez que se ve cada aviso (con «Cerrar») y, después, un
+  /// cuadro en la ficha hasta que lo quite o pase la salida.
+  Future<void> _syncNotice() async {
+    final raw = _route?['last_notice'];
+    final n = raw is Map ? Map<String, dynamic>.from(raw) : null;
+    final id = (n?['id'] as num?)?.toInt();
+
+    if (n == null || id == null) {
+      if (mounted) setState(() => _notice = null);
+      return;
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final closedKey = 'notice_closed_${widget.routeId}';
+    final seenKey = 'notice_seen_${widget.routeId}';
+    final closed = prefs.getInt(closedKey) == id;
+    final seen = prefs.getInt(seenKey) == id;
+    if (!mounted) return;
+
+    setState(() {
+      _notice = n;
+      _noticeClosed = closed;
+    });
+
+    if (!seen && !closed) {
+      await prefs.setInt(seenKey, id);
+      if (!mounted) return;
+      await _showNoticeDialog(n);
+    }
+  }
+
+  String _noticeTime(Map<String, dynamic> n) {
+    final at = DateTime.tryParse('${n['at']}')?.toLocal();
+    return at == null ? '' : DateFormat.Hm().format(at);
+  }
+
+  Future<void> _showNoticeDialog(Map<String, dynamic> n) {
+    return showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: Row(children: [
+          const Icon(Icons.campaign_outlined, color: AppColors.orange),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text('${n['title']}',
+                style: const TextStyle(color: AppColors.white, fontSize: 17)),
+          ),
+        ]),
+        content: Text('${n['body']}',
+            style: const TextStyle(color: AppColors.white, fontSize: 15, height: 1.35)),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('meetup.notice_close'.tr()),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _closeNotice() async {
+    final id = (_notice?['id'] as num?)?.toInt();
+    setState(() => _noticeClosed = true);
+    if (id == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('notice_closed_${widget.routeId}', id);
+  }
+
+  Widget _noticeBox() {
+    final n = _notice!;
+    final time = _noticeTime(n);
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 10, 6, 12),
+      decoration: BoxDecoration(
+        color: AppColors.orange.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.orange.withValues(alpha: 0.5)),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 2),
+          child: Icon(Icons.campaign_outlined, color: AppColors.orange, size: 20),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+              time.isEmpty
+                  ? 'meetup.last_notice'.tr()
+                  : 'meetup.last_notice_at'.tr(namedArgs: {'time': time}),
+              style: const TextStyle(
+                  color: AppColors.orange, fontWeight: FontWeight.w700, fontSize: 12),
+            ),
+            const SizedBox(height: 4),
+            Text('${n['title']}',
+                style: const TextStyle(
+                    color: AppColors.white, fontWeight: FontWeight.w700, fontSize: 14)),
+            const SizedBox(height: 2),
+            Text('${n['body']}',
+                style: const TextStyle(color: AppColors.white, fontSize: 13, height: 1.3)),
+          ]),
+        ),
+        IconButton(
+          onPressed: _closeNotice,
+          tooltip: 'meetup.notice_close'.tr(),
+          icon: const Icon(Icons.close, color: AppColors.grey, size: 20),
+        ),
+      ]),
+    );
   }
 
   /// Si el motero está en el origen y a la hora, le ofrece empezar a grabar.
@@ -160,9 +285,13 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> with SingleTicker
 
   /// Mide la distancia al punto de salida SIN pedir permiso: si el motero no lo ha dado, no se
   /// le pregunta por sorpresa al abrir una ruta (el botón se enseña igual).
+  /// Dónde hay que presentarse: el sitio de quedada si el creador lo cambió, y si no el origen de la ruta.
+  double? get _meetLat => _coord(_route?['meeting_lat']) ?? _coord(_route?['origin_lat']);
+  double? get _meetLng => _coord(_route?['meeting_lng']) ?? _coord(_route?['origin_lng']);
+
   Future<void> _checkDistanceToStart() async {
-    final lat = _coord(_route?['origin_lat']);
-    final lng = _coord(_route?['origin_lng']);
+    final lat = _meetLat;
+    final lng = _meetLng;
     if (lat == null || lng == null) return;
 
     final permission = await Geolocator.checkPermission();
@@ -189,15 +318,15 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> with SingleTicker
       !_startWindowClosed &&
       _route?['source_type'] != 'catalog' &&
       _route?['catalog_route_id'] == null &&
-      _coord(_route?['origin_lat']) != null &&
-      _coord(_route?['origin_lng']) != null &&
+      _meetLat != null &&
+      _meetLng != null &&
       !(_metresToStart != null && _metresToStart! < _startNearOriginM);
 
   /// Abre Google Maps con la ruta en coche/moto desde TU posición hasta el punto de salida
   /// (sin `origin`: Maps usa dónde estás).
   Future<void> _openGetToStart() async {
-    final lat = _coord(_route?['origin_lat']);
-    final lng = _coord(_route?['origin_lng']);
+    final lat = _meetLat;
+    final lng = _meetLng;
     if (lat == null || lng == null) return;
     final uri = Uri.https('www.google.com', '/maps/dir/', {
       'api': '1',
@@ -1838,6 +1967,7 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> with SingleTicker
 
   Widget _buildDeparture() {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (_notice != null && !_noticeClosed) _noticeBox(),
       Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -1868,8 +1998,87 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> with SingleTicker
           ],
         ]),
       ),
+      ..._buildMeetup(),
       const SizedBox(height: 16),
     ]);
+  }
+
+  /// Quedadas: la hora a la que hay que estar (salida menos la antelación), el sitio si no es el origen, y al
+  /// creador, editar la salida y avisar al grupo. Solo en rutas compartidas o publicadas y que aún no han pasado.
+  List<Widget> _buildMeetup() {
+    final shared = _route!['visibility'] != 'private';
+    final meeting = _route!['meeting_time'];
+    final before = (_route!['meeting_minutes_before'] as num?)?.toInt() ?? 15;
+    final place = _route!['meeting_place'];
+    final canEdit = _isOwner && shared && !_isPast && !_hasBeenRidden && _route!['departure_date'] != null;
+
+    return [
+      if (shared && meeting != null && before > 0) ...[
+        const SizedBox(height: 8),
+        Row(children: [
+          const Icon(Icons.groups_outlined, color: AppColors.cyan, size: 16),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text('meetup.meeting_time'.tr(namedArgs: {'time': '$meeting'}),
+                style: const TextStyle(
+                    color: AppColors.cyan, fontWeight: FontWeight.w700, fontSize: 13)),
+          ),
+        ]),
+      ],
+      if (shared && place is String && place.trim().isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.place_outlined, color: AppColors.cyan, size: 16),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text('meetup.meeting_at_place'.tr(namedArgs: {'place': place}),
+                style: const TextStyle(color: AppColors.cyan, fontSize: 13)),
+          ),
+        ]),
+      ],
+      if (canEdit) ...[
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          OutlinedButton.icon(
+            onPressed: _editMeetup,
+            icon: const Icon(Icons.edit_calendar_outlined, size: 18),
+            label: Text('meetup.edit_button'.tr()),
+            style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.cyan,
+                side: const BorderSide(color: AppColors.cyan)),
+          ),
+          if (_confirmed.isNotEmpty)
+            OutlinedButton.icon(
+              onPressed: _noticeGroup,
+              icon: const Icon(Icons.campaign_outlined, size: 18),
+              label: Text('meetup.notice_button'.tr()),
+              style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.orange,
+                  side: const BorderSide(color: AppColors.orange)),
+            ),
+        ]),
+      ],
+    ];
+  }
+
+  Future<void> _editMeetup() async {
+    final msg = await showEditMeetupSheet(context, _route!);
+    if (msg == null || !mounted) return;
+    await _loadRoute();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(msg),
+      backgroundColor: Colors.green.shade700,
+    ));
+  }
+
+  Future<void> _noticeGroup() async {
+    final msg = await showNoticeSheet(context, routeId: widget.routeId, count: _confirmed.length);
+    if (msg == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(msg),
+      backgroundColor: Colors.green.shade700,
+    ));
   }
 
   Widget _buildWeatherUnavailable() {

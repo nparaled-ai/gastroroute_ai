@@ -128,6 +128,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       case 'route_join':      return Icons.check_circle_outline;
       case 'route_declined':  return Icons.cancel_outlined;
       case 'route_departure': return Icons.alarm;
+      case 'route_notice':    return Icons.campaign_outlined; // aviso o cambio del creador de la quedada
       case 'tracking_auto_closed': return Icons.flag_outlined;
       default:                return Icons.notifications_outlined;
     }
@@ -150,6 +151,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       case 'route_join':      return AppColors.gold;
       case 'route_declined':  return AppColors.error;
       case 'route_departure': return AppColors.orange;
+      case 'route_notice':    return AppColors.gold;
       case 'tracking_auto_closed': return AppColors.gold;
       default:                return AppColors.grey;
     }

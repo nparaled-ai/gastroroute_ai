@@ -87,6 +87,27 @@ class RouteShareService {
     }
   }
 
+  /// Quedadas: el creador cambia la salida (día, hora, antelación, sitio). El servidor avisa a los apuntados.
+  static Future<Map<String, dynamic>> updateMeetup(int routeId, Map<String, dynamic> data) async {
+    try {
+      final response = await ApiClient.dio.patch('/rider/routes/$routeId/meetup', data: data);
+      return {'message': response.data['message'], 'route': response.data['route']};
+    } on DioException catch (e) {
+      return {'error': e.response?.data?['message'] ?? 'errors.save'.tr()};
+    }
+  }
+
+  /// Quedadas: aviso del creador al grupo. `kind`: delay | place | cancelled | custom (con `text`).
+  static Future<Map<String, dynamic>> sendNotice(int routeId, String kind, {String? text}) async {
+    try {
+      final response = await ApiClient.dio.post('/rider/routes/$routeId/notice',
+          data: {'kind': kind, 'text': ?text});
+      return {'message': response.data['message']};
+    } on DioException catch (e) {
+      return {'error': e.response?.data?['message'] ?? 'errors.save'.tr()};
+    }
+  }
+
   static Future<Map<String, dynamic>> getRoute(int routeId) async {
     try {
       final response = await ApiClient.dio.get('/rider/routes/$routeId/view');
