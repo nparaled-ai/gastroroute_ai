@@ -510,7 +510,8 @@
         "fr": "Français",
         "de": "Deutsch",
         "it": "Italiano",
-        "pt": "Português"
+        "pt": "Português",
+        "ca": "Català"
     },
     "tracking": {
         "in_progress": "Percorso in corso",

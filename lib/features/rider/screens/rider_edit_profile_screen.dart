@@ -52,6 +52,7 @@ class _RiderEditProfileScreenState extends State<RiderEditProfileScreen> {
     {'code': 'de', 'flag': '🇩🇪', 'name': 'Deutsch'},
     {'code': 'it', 'flag': '🇮🇹', 'name': 'Italiano'},
     {'code': 'pt', 'flag': '🇵🇹', 'name': 'Português'},
+    {'code': 'ca', 'flag': '🏳️', 'name': 'Català'},
   ];
 
   @override

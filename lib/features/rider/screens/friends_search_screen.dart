@@ -193,6 +193,7 @@ class _SearchResultCard extends StatelessWidget {
       case 'de': return '🇩🇪';
       case 'it': return '🇮🇹';
       case 'pt': return '🇵🇹';
+      case 'ca': return '🏳️';
       default:   return '🇪🇸';
     }
   }

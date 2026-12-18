@@ -16,7 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 ///  5. Ningún Text(...) ni label/title/hintText/tooltip... lleva un texto escrito a mano sin `.tr()`.
 ///
 /// Sustituye a `tools/check_i18n.py` (que no se podía ejecutar en este portátil: no hay Python).
-const _idiomas = ['es', 'en', 'fr', 'de', 'it', 'pt'];
+const _idiomas = ['es', 'en', 'fr', 'de', 'it', 'pt', 'ca'];
 
 /// Claves interpoladas: patrón tal como aparece en el código -> valores que puede tomar.
 const _dinamicas = <String, List<String>>{

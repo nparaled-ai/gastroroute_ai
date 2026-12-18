@@ -319,6 +319,7 @@ class _FriendCardWithActions extends StatelessWidget {
       case 'de': return '🇩🇪';
       case 'it': return '🇮🇹';
       case 'pt': return '🇵🇹';
+      case 'ca': return '🏳️';
       default:   return '🇪🇸';
     }
   }
@@ -433,6 +434,7 @@ class _FriendCard extends StatelessWidget {
       case 'de': return '🇩🇪';
       case 'it': return '🇮🇹';
       case 'pt': return '🇵🇹';
+      case 'ca': return '🏳️';
       default:   return '🇪🇸';
     }
   }

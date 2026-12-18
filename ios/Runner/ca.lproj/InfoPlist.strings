@@ -1,0 +1,5 @@
+/* Textos que ensenya iOS en demanar permisos (ca). Mateixes claus en tots els idiomes: ho comprova test/i18n_test.dart. */
+"NSFaceIDUsageDescription" = "Desbloqueja l’app amb l’empremta o la cara.";
+"NSLocationWhenInUseUsageDescription" = "Per gravar el recorregut de les teves rutes i detectar els punts d’interès pels quals passes.";
+"NSCameraUsageDescription" = "Per fer-te la foto de perfil.";
+"NSPhotoLibraryUsageDescription" = "Per triar la teva foto de perfil de la galeria.";

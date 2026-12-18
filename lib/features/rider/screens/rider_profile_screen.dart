@@ -234,6 +234,7 @@ class _LanguageFlag extends StatelessWidget {
       case 'de': return '🇩🇪';
       case 'it': return '🇮🇹';
       case 'pt': return '🇵🇹';
+      case 'ca': return '🏳️';
       default:   return '🇪🇸';
     }
   }
